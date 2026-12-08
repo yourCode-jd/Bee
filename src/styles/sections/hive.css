@@ -1,0 +1,187 @@
+/* ==========================================================================
+   02 · The Hive — origin story
+   ========================================================================== */
+
+.hive {
+  position: relative;
+  background: var(--c-ink-900);
+  color: var(--c-cream-100);
+  --fg: var(--c-cream-100);
+  --fg-muted: color-mix(in oklab, var(--c-cream-100) 62%, transparent);
+  --line: color-mix(in oklab, var(--c-cream-100) 22%, transparent);
+  --bg-elevated: var(--c-ink-700);
+  --bg: var(--c-ink-900);
+}
+
+/* cream drip melting down from the hero */
+.hive__drip {
+  position: absolute; top: -1px; left: 0; width: 100%;
+  height: clamp(70px, 10vw, 160px);
+  transform-origin: 50% 0;
+  pointer-events: none; z-index: 2;
+}
+
+/* ---- A · statement ------------------------------------------------------ */
+.hive__intro {
+  position: relative;
+  min-height: 165vh;
+  display: grid; align-content: center; justify-items: center;
+  padding: 30vh var(--gutter) 30vh;
+  overflow: hidden;
+}
+.hive__eyebrow {
+  display: flex; align-items: center; gap: var(--s-3);
+  color: var(--c-honey-300); margin: 0 0 var(--s-6);
+  position: relative; z-index: 2;
+}
+.hive__num {
+  display: inline-grid; place-items: center; width: 2.6em; height: 2.3em;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: var(--c-honey-300); color: var(--c-ink-900); letter-spacing: 0.05em;
+}
+.hive__statement {
+  position: relative; z-index: 2;
+  max-width: 22ch; margin: 0; text-align: center;
+  font-size: clamp(2rem, 1.1rem + 3.6vw, 5.2rem);
+  line-height: 1.04;
+}
+.hive__statement em { color: var(--c-honey-300); }
+.hive__statement .word { display: inline-block; }
+
+/* scroll-drawn flight path + illustrated bee */
+.flight { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.flight__trail {
+  fill: none; stroke: var(--c-honey-500); stroke-width: 2; stroke-dasharray: 2 12; stroke-linecap: round;
+  opacity: 0.7;
+}
+.svgbee {
+  position: absolute; top: 0; left: 0; z-index: 3;
+  width: clamp(44px, 4vw, 64px); pointer-events: none; will-change: transform;
+}
+.svgbee svg { overflow: visible; }
+.svgbee__wing ellipse { fill: rgba(245, 239, 227, 0.55); stroke: rgba(245, 239, 227, 0.9); stroke-width: 1; }
+.svgbee__wing { transform-box: fill-box; transform-origin: 50% 100%; animation: wing 0.09s linear infinite alternate; }
+.svgbee__wing--back { animation-delay: -0.045s; }
+@keyframes wing { from { transform: scaleY(1); } to { transform: scaleY(0.25); } }
+
+/* ---- B · pinned honeycomb ------------------------------------------------ */
+.comb {
+  position: relative; height: 100vh; height: 100svh; overflow: hidden;
+  --R: min(10.2vh, 6.3vw);    /* hex circumradius */
+  --g: 1.06;                  /* gap factor */
+  --cx: 67%;
+  --cy: 47%;
+}
+.comb__copy {
+  position: absolute; z-index: 3;
+  left: var(--gutter); top: 50%; transform: translateY(-50%);
+  width: min(36vw, 34rem);
+}
+.comb__title { font-size: var(--fs-xl); margin: 0 0 var(--s-5); }
+.comb__title em { color: var(--c-honey-300); }
+.comb__lede { color: var(--fg-muted); margin: 0 0 var(--s-6); max-width: 42ch; }
+.comb__pillars {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2);
+}
+.comb__pillars li {
+  padding: 0.55em 1.1em; border: 1px solid var(--line); border-radius: var(--r-pill);
+}
+
+.comb__cluster { position: absolute; inset: 0; z-index: 1; }
+.cell {
+  position: absolute; margin: 0;
+  width: calc(var(--R) * 2);
+  height: calc(var(--R) * 1.732);
+  left: calc(var(--cx) + var(--R) * 1.5 * var(--q) * var(--g) - var(--R));
+  top: calc(var(--cy) + var(--R) * 1.732 * (var(--r) + var(--q) * 0.5) * var(--g) - var(--R) * 0.866);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  will-change: transform, opacity;
+}
+.cell img {
+  width: 100%; height: 100%; object-fit: cover;
+  transform: scale(1.25); will-change: transform;
+}
+.cell--stat {
+  display: grid; place-content: center; justify-items: center; text-align: center; gap: 0.2em;
+}
+.cell--stat strong {
+  font-family: var(--f-display); font-weight: 340; font-style: italic;
+  font-size: calc(var(--R) * 0.46); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.cell--stat > span {
+  font-size: clamp(0.55rem, calc(var(--R) * 0.09), 0.75rem);
+  font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  max-width: 11ch;
+}
+.cell--honey { background: var(--c-honey-500); color: var(--c-ink-900); }
+.cell--cream { background: var(--c-cream-100); color: var(--c-ink-900); }
+.cell--line { color: var(--c-honey-300); isolation: isolate; }
+.cell--line::before {           /* hex outline */
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--c-honey-700);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.cell--line::after {
+  content: ""; position: absolute; inset: 2px; z-index: -1;
+  background: var(--c-ink-900);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+/* full-bleed layer, clipped by JS to the centre hex */
+.comb__reveal {
+  position: absolute; inset: 0; z-index: 2;
+  clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%);
+  will-change: clip-path;
+}
+.comb__reveal img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.3); will-change: transform; }
+.comb__texture { position: absolute; inset: 0; }
+.comb__texture img { transform: scale(1.15); }
+.comb__shade {
+  position: absolute; inset: 0; opacity: 0;
+  background:
+    linear-gradient(180deg, rgba(31, 21, 12, 0.55) 0%, rgba(31, 21, 12, 0) 18%),
+    linear-gradient(180deg, rgba(31, 21, 12, 0) 40%, rgba(31, 21, 12, 0.8) 100%);
+}
+.comb__quote {
+  position: absolute; left: 50%; bottom: 12vh; transform: translateX(-50%);
+  width: min(90vw, 56rem); margin: 0; text-align: center; color: var(--c-cream-50);
+}
+.comb__quote p { font-size: var(--fs-xl); font-style: italic; margin: 0 auto var(--s-4); max-width: 24ch; text-wrap: balance; }
+.comb__quote footer { color: var(--c-honey-300); }
+
+.hive__credits {
+  margin: 0; padding: var(--s-6) var(--gutter) var(--s-7);
+  text-align: center; font-size: var(--fs-micro); color: var(--fg-muted);
+}
+.hive__credits a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* nav inverted over dark sections */
+.nav { transition: color var(--dur-base) var(--ease-out); }
+.nav.is-dark { color: var(--c-cream-100); }
+.nav.is-dark .nav__wordmark { color: var(--c-cream-100); }
+.nav.is-dark .nav__count { background: var(--c-honey-300); color: var(--c-ink-900); }
+.nav.is-dark .nav__sub { color: var(--c-honey-300); }
+
+/* ---- Responsive ---------------------------------------------------------- */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .comb {
+    --R: min(11.6vw, 7.4vh);
+    --cx: calc(50% - var(--R) * 0.75);
+    --cy: 64%;
+  }
+  .comb__copy {
+    top: calc(var(--s-9) + var(--s-2)); transform: none;
+    left: var(--gutter); right: var(--gutter); width: auto;
+  }
+  .comb__title { font-size: clamp(1.6rem, 1rem + 3vw, 2.4rem); margin-bottom: var(--s-3); }
+  .comb__lede { font-size: var(--fs-sm); margin-bottom: var(--s-3); }
+  .comb__pillars { font-size: 0.56rem; }
+  .comb__quote { bottom: 10vh; }
+}
+@media (max-width: 560px) {
+  .comb__lede { display: none; }
+  .hive__intro { min-height: 130vh; }
+}
+
+/* SplitText word masks: room for descenders */
+.sw-mask { padding-bottom: 0.16em; margin-bottom: -0.16em; }

@@ -1,0 +1,84 @@
+/* ==========================================================================
+   MELORA — Design tokens
+   One source of truth for colour, type, space, motion and layering.
+   ========================================================================== */
+
+:root {
+  /* ---- Colour: neutrals (warm parchment → comb-brown ink) ---------------- */
+  --c-cream-50:  #fbf8f2;
+  --c-cream-100: #f5efe3;   /* page background */
+  --c-cream-200: #ece3d1;
+  --c-cream-300: #ddd0b6;
+  --c-ink-900:   #1f150c;   /* primary text */
+  --c-ink-700:   #3b2a1a;
+  --c-ink-500:   #6b5a45;   /* secondary text */
+  --c-ink-300:   #a39580;   /* hairlines / muted */
+
+  /* ---- Colour: honey spectrum (pale acacia → dark buckwheat) ------------- */
+  --c-honey-100: #fbe7a6;
+  --c-honey-300: #f4c24b;
+  --c-honey-500: #e39a17;   /* brand accent */
+  --c-honey-700: #b26408;
+  --c-honey-900: #5e2e05;
+
+  /* ---- Colour: nature accents ------------------------------------------- */
+  --c-sage-500:  #8b9a6b;
+  --c-sage-700:  #56643d;
+  --c-petal-300: #e9c6c0;
+
+  /* ---- Semantic --------------------------------------------------------- */
+  --bg:          var(--c-cream-100);
+  --bg-elevated: var(--c-cream-50);
+  --fg:          var(--c-ink-900);
+  --fg-muted:    var(--c-ink-500);
+  --line:        color-mix(in oklab, var(--c-ink-900) 14%, transparent);
+  --accent:      var(--c-honey-500);
+  --accent-ink:  var(--c-honey-900);
+  --band:        var(--c-ink-900);   /* ticker / dark bands */
+  --band-fg:     var(--c-honey-100);
+
+  /* ---- Typography -------------------------------------------------------- */
+  --f-script:  "Yellowtail", "Brush Script MT", cursive;              /* wordmark */
+  --f-display: "Fraunces Variable", "Fraunces", Georgia, serif;       /* headlines */
+  --f-ui:      "Manrope Variable", "Manrope", system-ui, sans-serif;  /* UI + body */
+
+  /* Fluid type scale (min @ 360px → max @ 1600px) */
+  --fs-micro: clamp(0.625rem, 0.6rem + 0.12vw, 0.72rem);   /* nav, labels */
+  --fs-sm:    clamp(0.78rem, 0.74rem + 0.18vw, 0.9rem);
+  --fs-base:  clamp(0.95rem, 0.9rem + 0.22vw, 1.08rem);
+  --fs-lg:    clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+  --fs-xl:    clamp(1.6rem, 1.2rem + 1.8vw, 3rem);
+  --fs-2xl:   clamp(2.4rem, 1.6rem + 4vw, 6rem);
+  --fs-mega:  clamp(3.2rem, 1.8rem + 7vw, 10rem);
+
+  --tracking-caps: 0.18em;
+  --lh-tight: 0.95;
+  --lh-body: 1.6;
+
+  /* ---- Space (4px base) -------------------------------------------------- */
+  --s-1: 0.25rem; --s-2: 0.5rem;  --s-3: 0.75rem; --s-4: 1rem;
+  --s-5: 1.5rem;  --s-6: 2rem;    --s-7: 3rem;    --s-8: 4rem;
+  --s-9: 6rem;    --s-10: 8rem;
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2.5rem);
+  --maxw: 1440px;
+
+  /* ---- Shape ------------------------------------------------------------- */
+  --r-pill: 999px;
+  --r-sm: 6px;
+  --r-md: 14px;
+  --r-lg: 28px;
+
+  /* ---- Motion ------------------------------------------------------------ */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);     /* expo-out — UI reveals */
+  --ease-inout:  cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-honey:  cubic-bezier(0.33, 0.0, 0.1, 1);   /* slow, viscous settle */
+  --dur-fast: 180ms;
+  --dur-base: 420ms;
+  --dur-slow: 900ms;
+
+  /* ---- Layers ------------------------------------------------------------ */
+  --z-canvas: 1;
+  --z-ui: 10;
+  --z-nav: 20;
+  --z-loader: 100;
+}

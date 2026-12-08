@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Melora — Raw Honey, as the Hive Intended</title>
+  <meta name="description" content="Small-batch raw honey from eight landscapes. Unheated, unblended, gathered slowly." />
+  <meta name="theme-color" content="#f5efe3" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <!-- ============ Loader ============ -->
+  <div class="loader" data-loader aria-hidden="true">
+    <svg class="loader__jar" viewBox="0 0 60 76" fill="none">
+      <defs>
+        <clipPath id="jarClip"><path d="M14 10h32v4c6 2 10 6 10 12v42a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V26c0-6 4-10 10-12z"/></clipPath>
+      </defs>
+      <rect x="10" y="2" width="40" height="8" rx="2" fill="currentColor"/>
+      <g clip-path="url(#jarClip)">
+        <rect class="loader__fill" data-loader-fill x="0" y="76" width="60" height="76" fill="var(--c-honey-500)"/>
+      </g>
+      <path d="M14 10h32v4c6 2 10 6 10 12v42a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V26c0-6 4-10 10-12z" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    <p class="loader__count t-caps"><span data-loader-count>0</span>%</p>
+  </div>
+
+  <!-- ============ Navigation ============ -->
+  <header class="nav" data-nav>
+    <nav class="nav__group nav__group--left" aria-label="Primary">
+      <a href="#hero" class="t-caps nav__link">Shop</a>
+      <a href="#hive" class="t-caps nav__link">Our Hives</a>
+    </nav>
+    <a href="#hero" class="nav__logo" aria-label="Melora home">
+      <span class="t-script nav__wordmark">Melora</span>
+      <span class="t-caps nav__sub">Raw honey co.</span>
+    </a>
+    <nav class="nav__group nav__group--right" aria-label="Secondary">
+      <a href="#hive" class="t-caps nav__link">Story</a>
+      <a href="#" class="t-caps nav__link">Basket <span class="nav__count">0</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ 01 · HERO — "The Honey Shelf" ============ -->
+    <section class="hero" id="hero" aria-label="Our honey range">
+      <div class="hero__pin" data-hero-pin>
+        <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+
+        <div class="hero__meta hero__meta--left" data-hero-fade>
+          <p class="t-caps">Harvest Nº 39</p>
+          <p class="hero__meta-sub">Spring&nbsp;’26 · 8 landscapes</p>
+        </div>
+        <div class="hero__meta hero__meta--right" data-hero-fade>
+          <p class="t-caps">Unheated · Unblended</p>
+          <p class="hero__meta-sub">Cold-extracted, never filtered</p>
+        </div>
+
+        <!-- Hover / centred caption (reference: product name + "See availability") -->
+        <div class="caption" data-caption>
+          <p class="caption__name" data-caption-name>Eight honeys, one hive</p>
+          <p class="caption__note t-caps" data-caption-note>Hover a jar to turn it</p>
+          <button class="pill t-caps" data-caption-cta>See availability</button>
+        </div>
+
+        <!-- Focus mode -->
+        <div class="focus" data-focus aria-hidden="true">
+          <button class="focus__close t-caps" data-focus-close>Close <span aria-hidden="true">✕</span></button>
+          <button class="round-btn focus__nav focus__nav--prev" data-focus-prev aria-label="Previous honey">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3 5 8l5 5"/></svg>
+          </button>
+          <button class="round-btn focus__nav focus__nav--next" data-focus-next aria-label="Next honey">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>
+          </button>
+          <div class="focus__info" aria-live="polite">
+            <p class="focus__index t-caps"><span data-focus-index>01</span> / <span data-focus-total>08</span></p>
+            <h2 class="focus__name t-display"><span class="line-mask"><span data-focus-name>Acacia Clear</span></span></h2>
+            <p class="focus__note" data-focus-note></p>
+            <p class="focus__meta t-caps"><span data-focus-origin></span> · <span data-focus-weight></span></p>
+            <div class="focus__buy">
+              <span class="focus__price t-display" data-focus-price></span>
+              <button class="pill pill--solid t-caps">Add to basket</button>
+            </div>
+          </div>
+          <p class="focus__hint t-caps">Drag to turn the jar</p>
+        </div>
+
+        <!-- Keyboard / screen-reader access to the 3D shelf -->
+        <ul class="sr-only" data-sr-list></ul>
+
+        <p class="hero__scroll t-caps" data-hero-fade><span class="hero__scroll-line"></span>Scroll to the hive</p>
+
+        <!-- Ticker (reference: bottom marquee band) -->
+        <div class="ticker" data-ticker aria-hidden="true">
+          <div class="ticker__track" data-ticker-track>
+            <span>Raw &amp; unheated</span><i>✦</i><span>New harvest — spring 2026</span><i>✦</i>
+            <span>Free shipping over €40</span><i>✦</i><span>1% for the bees</span><i>✦</i>
+            <span>Join the hive newsletter</span><i>✦</i>
+          </div>
+        </div>
+      </div>
+
+      <noscript><p class="hero__fallback">Melora — raw honey. Please enable JavaScript to explore the shelf.</p></noscript>
+    </section>
+
+    <!-- ============ 02 · THE HIVE — origin story ============ -->
+    <section class="hive" id="hive" aria-labelledby="hive-title">
+      <!-- cream "honey" drip melting from the hero into the dark section -->
+      <svg class="hive__drip" data-hive-drip viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+        <path data-drip-path fill="var(--c-cream-100)" d="M0 0H1440V38C1398 38 1384 56 1360 56 1338 56 1332 40 1296 40 1254 40 1244 118 1222 118 1200 118 1206 44 1150 44 1092 44 1080 62 1030 62 980 62 974 36 920 36 880 36 872 92 852 92 832 92 836 42 780 42 720 42 708 70 650 70 600 70 594 34 540 34 496 34 488 136 466 136 444 136 450 46 400 46 352 46 340 64 290 64 244 64 236 30 190 30 150 30 142 84 124 84 106 84 108 40 60 40 30 40 14 50 0 50Z"/>
+      </svg>
+
+      <!-- A · statement -->
+      <div class="hive__intro" data-hive-intro>
+        <p class="hive__eyebrow t-caps"><span class="hive__num">02</span> The Hive</p>
+        <p class="hive__statement t-display" data-hive-statement>
+          Since 1987 our family has kept bees <em>the slow way</em> — following the blossom across eight landscapes,
+          taking only what each colony can spare, and <em>never heating</em> a single drop.
+        </p>
+
+        <!-- illustrated bee on a scroll-drawn flight path -->
+        <svg class="flight" data-flight viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <mask id="flightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000">
+              <path data-flight-mask d="M1500 60C1240 60 1180 230 1010 250 820 272 760 120 600 160 400 210 520 420 330 470 170 512 80 420 120 330 160 240 300 300 320 420 344 560 520 700 720 760 860 802 980 900 1000 940" fill="none" stroke="#fff" stroke-width="14"/>
+            </mask>
+          </defs>
+          <path class="flight__trail" mask="url(#flightMask)" data-flight-path d="M1500 60C1240 60 1180 230 1010 250 820 272 760 120 600 160 400 210 520 420 330 470 170 512 80 420 120 330 160 240 300 300 320 420 344 560 520 700 720 760 860 802 980 900 1000 940"/>
+        </svg>
+        <div class="svgbee" data-svgbee aria-hidden="true">
+          <svg viewBox="0 0 64 48">
+            <g class="svgbee__wing svgbee__wing--back"><ellipse cx="30" cy="12" rx="13" ry="8" transform="rotate(-25 30 12)"/></g>
+            <g class="svgbee__wing svgbee__wing--front"><ellipse cx="38" cy="12" rx="12" ry="7" transform="rotate(20 38 12)"/></g>
+            <ellipse cx="30" cy="28" rx="17" ry="11" fill="#f2b632"/>
+            <path d="M22 18.5c2.5 6 2.5 13 0 19M31 17.2c2.6 7 2.6 14.6 0 21.6M39.5 18.5c2 5.6 2 12.2 0 18.6" stroke="#1f150c" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+            <path d="M13 28l-6 1.6 6 1.6z" fill="#1f150c"/>
+            <circle cx="49" cy="26" r="8" fill="#1f150c"/>
+            <circle cx="52" cy="24" r="2.4" fill="#f5efe3" opacity=".8"/>
+            <path d="M53 19c2-6 5-8 8-8M50 18.5c0-6 2-9 5-10" stroke="#1f150c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- B · pinned honeycomb story -->
+      <div class="comb" data-comb>
+        <div class="comb__copy" data-comb-copy>
+          <h2 class="comb__title t-display" id="hive-title" data-split>Every jar begins as <em>a hundred thousand</em> flights.</h2>
+          <p class="comb__lede" data-split>
+            A single jar is a colony’s whole summer — roughly 55,000 km of flight across two million blossoms.
+            We keep our hives small, mobile and untreated, and move them with the bloom so the bees set the pace.
+          </p>
+          <ul class="comb__pillars t-caps" data-pillars>
+            <li>Mobile hives</li><li>No sugar feeding</li><li>Cold extracted</li>
+          </ul>
+        </div>
+
+        <div class="comb__cluster" data-cluster>
+          <!-- (q, r) = axial hex coordinates, flat-top -->
+          <figure class="cell cell--photo" style="--q:0;--r:-1" data-cell>
+            <picture><source type="image/avif" srcset="/assets/images/hive/capped-comb-800.avif"><img src="/assets/images/hive/capped-comb-800.webp" alt="Capped honeycomb cells" loading="lazy" decoding="async"></picture>
+          </figure>
+          <figure class="cell cell--photo" style="--q:1;--r:-1" data-cell>
+            <picture><source type="image/avif" srcset="/assets/images/hive/bee-sunflower-800.avif"><img src="/assets/images/hive/bee-sunflower-800.webp" alt="Honey bee gathering nectar on a sunflower" loading="lazy" decoding="async"></picture>
+          </figure>
+          <div class="cell cell--stat cell--honey" style="--q:1;--r:0" data-cell>
+            <strong data-count="412" data-count-from="120">412</strong><span>hives on the move</span>
+          </div>
+          <div class="cell cell--stat cell--cream" style="--q:0;--r:1" data-cell>
+            <strong><span data-count="2" data-count-from="0">2</span>M</strong><span>blossoms in every jar</span>
+          </div>
+          <figure class="cell cell--photo" style="--q:-1;--r:1" data-cell>
+            <picture><source type="image/avif" srcset="/assets/images/hive/hive-row-800.avif"><img src="/assets/images/hive/hive-row-800.webp" alt="A row of beehives in an orchard" loading="lazy" decoding="async"></picture>
+          </figure>
+          <div class="cell cell--stat cell--cream" style="--q:-1;--r:0" data-cell>
+            <strong data-count="1987" data-count-from="1900">1987</strong><span>our first harvest</span>
+          </div>
+          <figure class="cell cell--photo" style="--q:2;--r:-2" data-cell>
+            <picture><source type="image/avif" srcset="/assets/images/hive/bee-blossom-800.avif"><img src="/assets/images/hive/bee-blossom-800.webp" alt="Honey bee on spring fruit blossom" loading="lazy" decoding="async"></picture>
+          </figure>
+          <figure class="cell cell--photo" style="--q:2;--r:-1" data-cell>
+            <picture><source type="image/avif" srcset="/assets/images/hive/bee-marigold-800.avif"><img src="/assets/images/hive/bee-marigold-800.webp" alt="Honey bee on an orange flower" loading="lazy" decoding="async"></picture>
+          </figure>
+          <div class="cell cell--stat cell--line" style="--q:1;--r:1" data-cell>
+            <strong><span data-count="0" data-count-from="72">0</span>°</strong><span>heat added. ever.</span>
+          </div>
+          <figure class="cell cell--photo" style="--q:-1;--r:2" data-cell>
+            <picture><source type="image/avif" srcset="/assets/images/hive/bees-frames-800.avif"><img src="/assets/images/hive/bees-frames-800.webp" alt="Bees walking between hive frames" loading="lazy" decoding="async"></picture>
+          </figure>
+        </div>
+
+        <!-- centre hex = window onto this full-bleed layer; it expands to fill the screen -->
+        <div class="comb__reveal" data-reveal>
+          <picture>
+            <source type="image/avif" srcset="/assets/images/hive/beekeeper-frame-800.avif 800w, /assets/images/hive/beekeeper-frame-1600.avif 1600w" sizes="100vw">
+            <img src="/assets/images/hive/beekeeper-frame-1600.webp" srcset="/assets/images/hive/beekeeper-frame-800.webp 800w, /assets/images/hive/beekeeper-frame-1600.webp 1600w" sizes="100vw" alt="Beekeeper lifting a golden frame of comb from the hive" loading="lazy" decoding="async" data-reveal-img>
+          </picture>
+          <!-- looking into the hive: comb texture fills the window, then gives way to the keeper -->
+          <picture class="comb__texture" data-reveal-texture>
+            <source type="image/avif" srcset="/assets/images/hive/honey-frame-800.avif 800w, /assets/images/hive/honey-frame-1600.avif 1600w" sizes="100vw">
+            <img src="/assets/images/hive/honey-frame-1600.webp" srcset="/assets/images/hive/honey-frame-800.webp 800w, /assets/images/hive/honey-frame-1600.webp 1600w" sizes="100vw" alt="" loading="lazy" decoding="async">
+          </picture>
+          <div class="comb__shade" data-reveal-shade></div>
+          <blockquote class="comb__quote" data-quote>
+            <p class="t-display" data-quote-text>“We don’t make honey. We make room for the bees to make it.”</p>
+            <footer class="t-caps">Ana Melo · third-generation keeper</footer>
+          </blockquote>
+        </div>
+      </div>
+
+      <p class="hive__credits">
+        Photography via Wikimedia Commons:
+        <a href="https://commons.wikimedia.org/wiki/User:Ivan_Radic" target="_blank" rel="noopener">Ivan Radic</a> (CC BY 2.0),
+        <a href="https://commons.wikimedia.org/wiki/File:20250412_Apis_mellifera_04.jpg" target="_blank" rel="noopener">Flocci Nivis</a> (CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Honey_comb_with_capped_honey.jpg" target="_blank" rel="noopener">Einebillion</a> (CC BY 4.0).
+      </p>
+    </section>
+
+    <!-- ============ 03 · FLOWER → JAR — the process ============ -->
+    <section class="process" id="process" aria-labelledby="process-title">
+      <div class="process__pin" data-process-pin>
+        <!-- 3D: dipper drips into the jar; the jar fills as you read -->
+        <div class="process__stage">
+          <canvas class="process__canvas" data-process-canvas aria-hidden="true"></canvas>
+          <p class="process__gauge t-caps" aria-hidden="true">
+            <span>Batch Nº 39</span>
+            <span class="process__gauge-bar"><i data-gauge-fill></i></span>
+            <span><b data-gauge-num>12</b>% full</span>
+          </p>
+        </div>
+
+        <div class="process__rail" data-rail>
+          <div class="process__track" data-track>
+            <article class="step step--intro">
+              <p class="process__eyebrow t-caps"><span class="hive__num">03</span> Flower → Jar</p>
+              <h2 class="process__title t-display" id="process-title" data-split>Four slow steps. <em>No&nbsp;shortcuts.</em></h2>
+              <p class="process__lede">Industrial honey is heated, ultra-filtered and blended to look the same all year. Ours is made the way the bees intended, and it changes with every meadow.</p>
+              <p class="process__hint t-caps"><span aria-hidden="true">→</span> Keep scrolling</p>
+            </article>
+
+            <article class="step" data-step>
+              <figure class="step__media">
+                <picture><source type="image/avif" srcset="/assets/images/process/forage-coneflower-800.avif"><img src="/assets/images/process/forage-coneflower-800.webp" alt="Honey bee foraging on a red and yellow coneflower" loading="lazy" decoding="async"></picture>
+              </figure>
+              <div class="step__body">
+                <span class="step__num t-display">01</span>
+                <h3 class="step__title t-display">Forage</h3>
+                <p>Our bees range up to 5&nbsp;km from the hive and visit thousands of blossoms a day. We set hives beside wild meadows and orchards, never sprayed fields.</p>
+                <dl class="step__facts"><div><dt>5 km</dt><dd>flight radius</dd></div><div><dt>1/12 tsp</dt><dd>honey per bee, per lifetime</dd></div></dl>
+              </div>
+            </article>
+
+            <article class="step" data-step>
+              <figure class="step__media">
+                <picture><source type="image/avif" srcset="/assets/images/process/comb-frame-800.avif"><img src="/assets/images/process/comb-frame-800.webp" alt="Beekeeper lifting a frame of capped honeycomb" loading="lazy" decoding="async"></picture>
+              </figure>
+              <div class="step__body">
+                <span class="step__num t-display">02</span>
+                <h3 class="step__title t-display">Comb</h3>
+                <p>Inside the hive, the bees pass nectar from bee to bee and fan it with their wings until it thickens, then seal each cell with a cap of fresh wax.</p>
+                <dl class="step__facts"><div><dt>&lt;18%</dt><dd>water when the bees seal it</dd></div><div><dt>100%</dt><dd>capped before we take it</dd></div></dl>
+              </div>
+            </article>
+
+            <article class="step" data-step>
+              <figure class="step__media">
+                <picture><source type="image/avif" srcset="/assets/images/process/extractor-800.avif"><img src="/assets/images/process/extractor-800.webp" alt="Hand-cranked stainless steel honey extractor in a garden" loading="lazy" decoding="async"></picture>
+              </figure>
+              <div class="step__body">
+                <span class="step__num t-display">03</span>
+                <h3 class="step__title t-display">Cold extraction</h3>
+                <p>We uncap full frames by hand and spin them in a hand-cranked extractor at hive temperature. A coarse sieve catches the wax and lets the pollen through.</p>
+                <dl class="step__facts"><div><dt>≤35°C</dt><dd>hive temperature, never above</dd></div><div><dt>0</dt><dd>fine filtering or blending</dd></div></dl>
+              </div>
+            </article>
+
+            <article class="step step--batch" data-step>
+              <div class="batch" aria-label="Example batch label">
+                <svg class="batch__stamp" viewBox="0 0 100 100" aria-hidden="true">
+                  <path d="M50 4 90 27v46L50 96 10 73V27z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                  <path d="M50 14 81 32v36L50 86 19 68V32z" fill="none" stroke="currentColor" stroke-width="1"/>
+                  <text x="50" y="47" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="2" fill="currentColor">BATCH</text>
+                  <text x="50" y="66" text-anchor="middle" font-size="20" font-style="italic" fill="currentColor" font-family="Georgia, serif">39·07</text>
+                </svg>
+                <p class="batch__brand t-script">Melora</p>
+                <p class="batch__name t-display">Wild Meadow</p>
+                <dl class="batch__rows t-caps">
+                  <div><dt>Origin</dt><dd>Alpine foothills</dd></div>
+                  <div><dt>Extracted</dt><dd>14 · 06 · 2026</dd></div>
+                  <div><dt>Jarred</dt><dd>28 · 06 · 2026</dd></div>
+                  <div><dt>Keeper</dt><dd>A. M.</dd></div>
+                </dl>
+              </div>
+              <div class="step__body">
+                <span class="step__num t-display">04</span>
+                <h3 class="step__title t-display">Jar</h3>
+                <p>We let the honey rest for two weeks so the air rises out, then pour it by hand. Every jar carries a batch number that traces back to one meadow and one week.</p>
+                <a href="#hero" class="pill pill--solid t-caps">Find your jar</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <ol class="process__progress t-caps" data-progress aria-hidden="true">
+          <li><span>Forage</span><i></i></li>
+          <li><span>Comb</span><i></i></li>
+          <li><span>Extract</span><i></i></li>
+          <li><span>Jar</span><i></i></li>
+        </ol>
+      </div>
+
+      <p class="process__credits">
+        Photography via Wikimedia Commons: USDA (public domain),
+        <a href="https://commons.wikimedia.org/wiki/File:Narrow_beehive_frame_full_of_honey_(48503005157).jpg" target="_blank" rel="noopener">Ivan Radic</a> (CC BY 2.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Circa_1990_manual_honey_extractor_by_Joel_Svenssons_Vaxfabrik_AB_Aengelholm_Sweden_view_1.jpg" target="_blank" rel="noopener">R. Henrik Nilsson</a> (CC BY 4.0).
+      </p>
+    </section>
+
+    <!-- ============ 04 · EIGHT LANDSCAPES ============ -->
+    <section class="origins" id="landscapes" aria-labelledby="origins-title" data-origins>
+      <div class="origins__pin" data-origins-pin>
+        <!-- full-bleed photo frames (rendered from src/data/origins.js) -->
+        <div class="origins__frames" data-frames></div>
+        <div class="origins__shade" aria-hidden="true" data-shade></div>
+
+        <header class="origins__intro" data-origins-intro>
+          <p class="origins__eyebrow t-caps"><span class="origins__eyebrow-no">04</span> Origins</p>
+          <h2 class="origins__title t-display" id="origins-title">
+            <span class="origins__w origins__w--l" data-w-l>Eight</span>
+            <span class="origins__w origins__w--r" data-w-r><em>landscapes</em></span>
+          </h2>
+          <p class="origins__lede" data-origins-lede>
+            We move our hives with the bloom. One landscape, one flower, one honey, and nothing is ever blended.
+          </p>
+        </header>
+
+        <div class="origins__ui" data-origins-ui>
+          <p class="origins__count" aria-hidden="true">
+            <span class="origins__count-win"><span class="origins__count-roll" data-count-roll></span></span>
+            <span class="origins__count-of">/ 08</span>
+          </p>
+          <div class="origins__places" data-places></div>
+          <aside class="specimen" data-specimen aria-label="Botanical specimen">
+            <div class="specimen__pages" data-spec-pages></div>
+          </aside>
+          <nav class="origins__rail" aria-label="Jump to a landscape">
+            <ol data-rail-list></ol>
+          </nav>
+        </div>
+      </div>
+
+      <p class="origins__credits">
+        Photography via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Robinia_pseudoacacia_file_05.jpg" target="_blank" rel="noopener">Novoklimov</a> (CC0),
+        <a href="https://commons.wikimedia.org/wiki/File:Arnica_montana_(mountain_arnica),_flowers,_view_2_(SaatPilot).jpg" target="_blank" rel="noopener">Steffen Bauer / SaatPilot</a> (CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Lavender_field_at_La_Seigneurie_de_l%27%C3%8Ele_d%27Orl%C3%A9ans_2.jpg" target="_blank" rel="noopener">Wilfredo Rodríguez</a> (CC0),
+        <a href="https://commons.wikimedia.org/wiki/File:Waitakere_Ranges_and_Henderson_Valley.jpg" target="_blank" rel="noopener">Peter Harrison</a> (CC BY 2.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Florida_orange_grove.JPG" target="_blank" rel="noopener">Mmacbeth</a> (CC0),
+        <a href="https://commons.wikimedia.org/wiki/File:Cultivo_de_casta%C3%B1os_(39671035143).jpg" target="_blank" rel="noopener">Miguel Angel Masegosa Martínez</a> (CC BY 2.0),
+        <a href="https://commons.wikimedia.org/wiki/File:2026-05-24_Apiary_at_Passadi%C3%A7os_do_Mondego_1.jpg" target="_blank" rel="noopener">Alexkom000</a> (CC BY 4.0),
+        <a href="https://commons.wikimedia.org/wiki/File:Buckwheat_field_near_Vrchovina_in_Czech_Republic.jpg" target="_blank" rel="noopener">Robbie Morrison</a> (CC BY 4.0).
+        Botanical drawings are original to Melora.
+      </p>
+    </section>
+
+    <!-- ============ 05 · TASTE & PAIRING ============ -->
+    <section class="taste" id="taste" aria-labelledby="taste-title" data-taste>
+      <header class="taste__head" data-taste-head>
+        <!-- honey drizzle: paths generated to fit the header (js/sections/taste.js) -->
+        <svg class="drizzle" data-drizzle aria-hidden="true">
+          <defs>
+            <linearGradient id="drizzleBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f7c046"/>
+              <stop offset="0.55" stop-color="#e39a17"/>
+              <stop offset="1" stop-color="#c06f0a"/>
+            </linearGradient>
+          </defs>
+          <g data-drizzle-g></g>
+        </svg>
+        <p class="taste__eyebrow t-caps"><span class="taste__eyebrow-no">05</span> Taste &amp; Pairing</p>
+        <h2 class="taste__title t-display" id="taste-title">Taste it <em>slowly.</em></h2>
+        <p class="taste__lede">
+          Raw honey tastes of a place and a season. Warm a spoonful on your tongue, breathe out through your nose,
+          and the flowers come back. Pick a jar to see what to look for, and what to eat it with.
+        </p>
+      </header>
+
+      <div class="taste__body">
+        <figure class="wheel" data-wheel>
+          <svg class="wheel__svg" viewBox="-300 -300 600 600" role="img" aria-labelledby="wheel-cap" data-wheel-svg></svg>
+          <figcaption class="wheel__hint" id="wheel-cap" data-wheel-hint aria-live="polite"></figcaption>
+        </figure>
+
+        <div class="palate" data-palate>
+          <div class="palate__picker" role="tablist" aria-label="Choose a honey" data-picker></div>
+          <div class="palate__panel" id="palate-panel" role="tabpanel" data-panel>
+            <div class="palate__swap" data-swap>
+              <p class="palate__origin t-caps" data-p-origin></p>
+              <h3 class="palate__name t-display" data-p-name></h3>
+              <p class="palate__notes" data-p-notes></p>
+            </div>
+            <dl class="meters" data-meters></dl>
+            <p class="palate__label t-caps">Pair it with</p>
+            <ul class="pairs" data-pairs></ul>
+            <div class="palate__foot">
+              <p class="palate__serve" data-p-serve></p>
+              <button type="button" class="pill pill--solid palate__add" data-add>
+                <span data-add-label>Add to basket</span> <span class="palate__price" data-p-price></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 · FOR THE BEES ============ -->
+    <section class="bees" id="bees" aria-labelledby="bees-title" data-bees>
+      <div class="bees__pin" data-bees-pin>
+        <div class="bees__copy">
+          <p class="bees__eyebrow t-caps"><span class="bees__eyebrow-no">06</span> For the Bees</p>
+          <h2 class="bees__title t-display" id="bees-title">For the bees, <em>first.</em></h2>
+          <p class="bees__lede">
+            A strong colony makes better honey than a stressed one. So we harvest less, plant more,
+            and let the hive set the pace.
+          </p>
+        </div>
+
+        <div class="pledges" data-pledges>
+          <ol class="pledges__list">
+            <li class="pledge" data-pledge>
+              <p class="pledge__num"><span data-to="33" data-from="0">33</span><small>%</small></p>
+              <p class="pledge__text"><b>of every harvest stays in the hive.</b> Our colonies winter on their own honey, never on sugar syrup.</p>
+            </li>
+            <li class="pledge" data-pledge>
+              <p class="pledge__num"><span data-to="140" data-from="0">140</span><small>ha</small></p>
+              <p class="pledge__text"><b>of wildflower meadow sown</b> with partner farmers since 2012. That is one square metre for every jar we sell.</p>
+            </li>
+            <li class="pledge" data-pledge>
+              <p class="pledge__num"><span data-to="5" data-from="0">5</span><small>km</small></p>
+              <p class="pledge__text"><b>pesticide-free radius</b> agreed with our neighbours around every apiary. That is the full flight range of a forager.</p>
+            </li>
+            <li class="pledge" data-pledge>
+              <p class="pledge__num"><span data-to="100" data-from="0">100</span><small>%</small></p>
+              <p class="pledge__text"><b>plastic-free:</b> glass, wood and paper. Bring back six jars and we refill the seventh for free.</p>
+            </li>
+          </ol>
+          <ol class="pledges__dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+        </div>
+
+        <!-- meadow: plants generated with js/ui/botanicals.js; it grows as you scroll -->
+        <svg class="meadow" data-meadow aria-hidden="true"></svg>
+        <div class="svgbee bees__bee" data-meadow-bee aria-hidden="true">
+          <svg viewBox="0 0 64 48">
+            <g class="svgbee__wing svgbee__wing--back"><ellipse cx="30" cy="12" rx="13" ry="8" transform="rotate(-25 30 12)"/></g>
+            <g class="svgbee__wing svgbee__wing--front"><ellipse cx="38" cy="12" rx="12" ry="7" transform="rotate(20 38 12)"/></g>
+            <ellipse cx="30" cy="28" rx="17" ry="11" fill="#f2b632"/>
+            <path d="M22 18.5c2.5 6 2.5 13 0 19M31 17.2c2.6 7 2.6 14.6 0 21.6M39.5 18.5c2 5.6 2 12.2 0 18.6" stroke="#1f150c" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+            <path d="M13 28l-6 1.6 6 1.6z" fill="#1f150c"/>
+            <circle cx="49" cy="26" r="8" fill="#1f150c"/>
+            <circle cx="52" cy="24" r="2.4" fill="#f5efe3" opacity=".8"/>
+            <path d="M53 19c2-6 5-8 8-8M50 18.5c0-6 2-9 5-10" stroke="#1f150c" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          </svg>
+          </div>
+      </div>
+
+      <div class="press" data-press aria-labelledby="press-title">
+        <h3 class="press__label t-caps" id="press-title">What people are saying</h3>
+        <figure class="press__stage" aria-live="polite">
+          <blockquote class="press__quote t-display" data-press-quote></blockquote>
+          <figcaption class="press__by t-caps" data-press-by></figcaption>
+        </figure>
+        <div class="press__marks" role="tablist" aria-label="Publications" data-press-marks></div>
+      </div>
+    </section>
+
+    <!-- ============ 07 · NEWSLETTER ============ -->
+    <section class="join" id="join" aria-labelledby="join-title" data-join>
+      <div class="join__inner">
+        <div class="join__copy">
+          <p class="join__eyebrow t-caps"><span class="join__eyebrow-no">07</span> Letters from the hive</p>
+          <h2 class="join__title t-display" id="join-title">Four letters a year. <em>One for every season.</em></h2>
+          <p class="join__lede">
+            Harvest news from all eight landscapes, first pick of every new batch and the odd recipe.
+            No spam, and one click to unsubscribe.
+          </p>
+        </div>
+        <!-- Not connected to a mailing provider yet: see js/sections/join.js -->
+        <form class="join__form" data-join-form novalidate>
+          <div class="field" data-field>
+            <input class="field__input" id="join-email" name="email" type="email" autocomplete="email" required placeholder=" "
+              aria-describedby="join-msg" data-join-email>
+            <label class="field__label" for="join-email">Your email address</label>
+            <button class="join__submit" type="submit" data-join-submit>
+              <span data-join-label>Subscribe</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <p class="join__msg" id="join-msg" role="status" aria-live="polite" data-join-msg></p>
+          <ul class="join__perks t-caps">
+            <li>Seasonal harvest notes</li><li>Early access to small batches</li><li>10% off your first jar</li>
+          </ul>
+        </form>
+      </div>
+
+      <div class="marquee" aria-hidden="true" data-marquee>
+        <div class="marquee__track" data-marquee-track><span>Raw</span><i>✦</i><span>Unheated</span><i>✦</i><span>Unblended</span><i>✦</i><span>Eight landscapes</span><i>✦</i><span>Since 1987</span><i>✦</i><span>Harvested by hand</span><i>✦</i><span>Plastic-free</span><i>✦</i><span>A third left for the bees</span><i>✦</i><span>Raw</span><i>✦</i><span>Unheated</span><i>✦</i><span>Unblended</span><i>✦</i><span>Eight landscapes</span><i>✦</i><span>Since 1987</span><i>✦</i><span>Harvested by hand</span><i>✦</i><span>Plastic-free</span><i>✦</i><span>A third left for the bees</span><i>✦</i></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="foot" data-foot>
+    <div class="foot__top">
+      <div class="foot__brand" data-foot-reveal>
+        <p class="foot__tag t-display">Raw honey, <em>gathered slowly</em>, since&nbsp;1987.</p>
+        <p class="foot__addr">Melora Raw Honey Co.<br>Home apiary · Central Switzerland<br><a href="mailto:hello@melora.example">hello@melora.example</a></p>
+      </div>
+      <nav class="foot__cols" aria-label="Footer">
+        <div data-foot-reveal><h3 class="t-caps">Shop</h3><ul><li><a href="#hero">Acacia Clear</a></li><li><a href="#hero">Wild Meadow</a></li><li><a href="#hero">Lavender Field</a></li><li><a href="#hero">Mānuka 15+</a></li><li><a href="#hero">Orange Blossom</a></li><li><a href="#hero">Chestnut Wood</a></li><li><a href="#hero">Whipped Raw</a></li><li><a href="#hero">Dark Buckwheat</a></li></ul></div>
+        <div data-foot-reveal><h3 class="t-caps">Explore</h3><ul>
+          <li><a href="#hive">Our hives</a></li><li><a href="#process">Flower to jar</a></li><li><a href="#landscapes">Eight landscapes</a></li>
+          <li><a href="#taste">Taste &amp; pairing</a></li><li><a href="#bees">For the bees</a></li></ul></div>
+        <div data-foot-reveal><h3 class="t-caps">Help</h3><ul>
+          <li><a href="#">Shipping</a></li><li><a href="#">Returns &amp; refills</a></li><li><a href="#">Wholesale</a></li><li><a href="#">Contact</a></li></ul></div>
+        <div data-foot-reveal><h3 class="t-caps">Follow</h3><ul>
+          <li><a href="#">Instagram</a></li><li><a href="#">Pinterest</a></li><li><a href="#join">Newsletter</a></li></ul></div>
+      </nav>
+    </div>
+
+    <!-- oversized wordmark that fills with honey as it scrolls into view -->
+    <div class="foot__mark" data-foot-mark>
+      <svg class="foot__svg" viewBox="0 0 1000 300" role="img" aria-label="Melora">
+        <defs>
+          <clipPath id="markClip"><text class="foot__text" x="500" y="232" text-anchor="middle" data-mark-text>Melora</text></clipPath>
+          <linearGradient id="markHoney" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7c046"/><stop offset="0.5" stop-color="#e39a17"/><stop offset="1" stop-color="#a95b07"/>
+          </linearGradient>
+        </defs>
+        <text class="foot__text foot__ghost" x="500" y="232" text-anchor="middle" aria-hidden="true">Melora</text>
+        <g clip-path="url(#markClip)">
+          <g data-mark-level>
+            <path class="foot__wave foot__wave--back" data-mark-wave-b/>
+            <path class="foot__wave" data-mark-wave/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="foot__legal">
+      <p>© 2026 Melora Raw Honey Co.</p>
+      <p class="foot__links"><a href="#">Privacy</a><a href="#">Terms</a><span>Photo credits are listed under each section</span></p>
+      <button type="button" class="round-btn foot__top-btn" data-to-top aria-label="Back to top">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

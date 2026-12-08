@@ -1,0 +1,103 @@
+/* ==========================================================================
+   06 · For the Bees: pinned pledges over a growing meadow, then press quotes
+   ========================================================================== */
+
+.bees {
+  position: relative; color: var(--c-cream-100);
+  background: #1d2618;
+  --moss: #1d2618; --moss-2: #2b3823; --sage-line: #c9d3ae;
+}
+
+.bees__pin {
+  position: relative; height: 100vh; height: 100svh; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(2rem, 6vw, 7rem);
+  align-content: start;
+  padding: calc(var(--s-10) + var(--s-3)) var(--gutter) 0;
+  background:
+    radial-gradient(60% 50% at 82% 18%, rgba(244, 194, 75, 0.13), transparent 70%),
+    linear-gradient(to bottom, var(--moss) 30%, var(--moss-2));
+}
+
+.bees__copy > * { margin: 0; }
+.bees__eyebrow { display: flex; gap: var(--s-3); align-items: center; color: var(--c-honey-300); margin-bottom: var(--s-5) !important; }
+.bees__eyebrow-no { padding: 2px 8px; border: 1px solid currentColor; border-radius: var(--r-pill); }
+.bees__title { font-size: var(--fs-2xl); line-height: 0.98; font-weight: 300; letter-spacing: -0.02em; margin-bottom: var(--s-5) !important; }
+.bees__title em { color: var(--c-honey-300); }
+.bees__title .sw-mask { padding-bottom: 0.16em; margin-bottom: -0.16em; }
+.bees__lede { max-width: 38ch; color: rgba(245, 239, 227, 0.72); }
+
+/* ---- pledges (stacked, cross-faded by the scrubbed timeline) ----------- */
+.pledges { position: relative; min-height: 36vh; }
+.pledges__list { list-style: none; margin: 0; padding: 0; position: relative; }
+.pledge { position: absolute; top: 0; left: 0; right: 0; }
+.pledge + .pledge { visibility: hidden; }
+.pledge > * { margin: 0; }
+.pledge__num {
+  font-family: var(--f-display); font-style: italic; font-weight: 300;
+  font-size: clamp(5rem, 2rem + 9vw, 12rem); line-height: 0.85; letter-spacing: -0.03em;
+  color: var(--c-honey-300); font-variant-numeric: lining-nums tabular-nums; margin-bottom: var(--s-5) !important;
+}
+.pledge__num small {
+  font-family: var(--f-ui); font-style: normal; font-weight: 600; font-size: 0.24em;
+  letter-spacing: 0.04em; margin-left: 0.15em; color: var(--c-cream-100); vertical-align: 0.9em;
+}
+.pledge__text { max-width: 34ch; font-size: var(--fs-lg); line-height: 1.4; color: rgba(245, 239, 227, 0.72); }
+.pledge__text b { color: var(--c-cream-100); font-weight: 600; }
+.pledges__dots { position: absolute; left: 0; bottom: 0; list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.pledges__dots li { width: 28px; height: 3px; border-radius: 9px; background: rgba(245, 239, 227, 0.2); transition: background var(--dur-base), width var(--dur-base) var(--ease-out); }
+.pledges__dots li.is-active { background: var(--c-honey-300); width: 48px; }
+
+/* ---- meadow ------------------------------------------------------------- */
+.meadow { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 44%; overflow: visible; pointer-events: none; }
+.meadow .b-ln { fill: none; stroke: var(--sage-line); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; }
+.meadow .b-pt { stroke: var(--sage-line); stroke-width: 0.8; fill: var(--pc); fill-opacity: 0.8; }
+.meadow .b-lf { fill: #6f8150; fill-opacity: 0.75; }
+.meadow .b-dot { fill: var(--sage-line); }
+.meadow .m-grass { fill: none; stroke: #5d6e45; stroke-width: 1.4; stroke-linecap: round; }
+.meadow .m-ground { fill: var(--moss-2); }
+.bees__bee { z-index: 3; width: clamp(34px, 3vw, 48px); visibility: hidden; }
+
+/* ---- press ---------------------------------------------------------------- */
+.press {
+  position: relative; text-align: center; background: var(--moss-2);
+  padding: var(--s-10) var(--gutter) var(--s-10);
+}
+.press__label { color: var(--c-honey-300); margin: 0 0 var(--s-6); font-weight: 600; font-size: var(--fs-micro); }
+.press__stage { margin: 0 auto; max-width: 30ch; min-height: 3.2em; display: grid; justify-items: center; font-size: clamp(1.6rem, 1rem + 2.3vw, 3.2rem); }
+.press__quote { margin: 0; font-size: 1em; line-height: 1.18; font-weight: 300; text-wrap: balance; }
+.press__quote::before { content: "“"; display: block; color: var(--c-honey-300); font-size: 1.6em; line-height: 0.6; font-style: italic; }
+.press__quote .pl-mask { padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.press__by { margin-top: var(--s-5); color: rgba(245, 239, 227, 0.6); font-size: var(--fs-micro); }
+.press__marks { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-4) clamp(1.5rem, 4vw, 4rem); margin-top: var(--s-8); }
+.mark {
+  all: unset; box-sizing: border-box; cursor: pointer; position: relative; padding: var(--s-2) 0 var(--s-3);
+  color: var(--c-cream-100); opacity: 0.4; transition: opacity var(--dur-base); white-space: nowrap;
+}
+.mark:hover, .mark[aria-selected="true"] { opacity: 1; }
+.mark:focus-visible { outline: 1px dashed currentColor; outline-offset: 4px; }
+.mark i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(245, 239, 227, 0.15); overflow: hidden; }
+.mark i::after { content: ""; position: absolute; inset: 0; background: var(--c-honey-300); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.mark--serif-caps { font-family: var(--f-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 1.05rem; }
+.mark--italic { font-family: var(--f-display); font-style: italic; font-size: 1.45rem; }
+.mark--wide-sans { font-family: var(--f-ui); font-weight: 800; text-transform: uppercase; letter-spacing: 0.34em; font-size: 0.78rem; }
+.mark--lower { font-family: var(--f-ui); font-weight: 300; font-size: 1.4rem; letter-spacing: -0.03em; }
+.mark--script { font-family: var(--f-script); font-size: 1.75rem; }
+
+/* ---- Responsive ---------------------------------------------------------- */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .bees__pin { grid-template-columns: minmax(0, 1fr); padding-top: calc(64px + var(--s-6)); row-gap: var(--s-6); }
+  .bees__title { font-size: clamp(2.2rem, 9vw, 3.4rem); margin-bottom: var(--s-3) !important; }
+  .bees__lede { font-size: var(--fs-sm); }
+  .bees__eyebrow { margin-bottom: var(--s-3) !important; }
+  .pledges { min-height: 30svh; }
+  .pledge__num { font-size: clamp(4rem, 19vw, 7rem); margin-bottom: var(--s-3) !important; }
+  .pledge__text { font-size: var(--fs-base); }
+  .meadow { height: 30%; }
+  .press { padding-block: var(--s-9); }
+  .press__marks { gap: var(--s-3) var(--s-5); }
+  .mark { transform: scale(0.85); }
+}
+@media (max-height: 640px) and (min-aspect-ratio: 1/1) {
+  .meadow { height: 36%; }
+  .bees__pin { padding-top: var(--s-9); }
+}
