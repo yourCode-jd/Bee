@@ -20,112 +20,6 @@ const toTex = (canvas, { srgb = true, repeat } = {}) => {
   return t;
 };
 
-/* ---- tiny helpers -------------------------------------------------------- */
-function hexPath(ctx, cx, cy, r) {
-  ctx.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = Math.PI / 6 + (i * Math.PI) / 3;
-    ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
-  }
-  ctx.closePath();
-}
-
-/** Minimal bee glyph (matches the SVG mark in the HTML). */
-export function drawBeeGlyph(ctx, cx, cy, s, ink) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.scale(s, s);
-  ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-  // wings
-  ctx.beginPath(); ctx.ellipse(-9, -12, 9, 6, -0.6, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(9, -12, 9, 6, 0.6, 0, Math.PI * 2); ctx.stroke();
-  // body
-  ctx.beginPath(); ctx.ellipse(0, 4, 8, 13, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillRect(-7.5, 0, 15, 3); ctx.fillRect(-6.5, 7, 13, 3);
-  // head
-  ctx.beginPath(); ctx.arc(0, -12, 4, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-}
-
-/* ---- Jar label ------------------------------------------------------------ */
-export function labelTexture(p, aspect = 1.6) {
-  const H = 512, W = Math.round(H * aspect);
-  const [c, ctx] = mk(W, H);
-  const ink = p.labelInk;
-
-  // paper
-  ctx.fillStyle = p.label; ctx.fillRect(0, 0, W, H);
-  // paper fibre noise
-  const img = ctx.getImageData(0, 0, W, H);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const n = (Math.random() - 0.5) * 14;
-    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
-  }
-  ctx.putImageData(img, 0, 0);
-
-  // faint honeycomb pattern
-  ctx.globalAlpha = 0.07; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-  const r = 26, dx = r * Math.sqrt(3), dy = r * 1.5;
-  for (let y = -r, row = 0; y < H + r; y += dy, row++) {
-    for (let x = (row % 2) * dx / 2 - dx; x < W + dx; x += dx) { hexPath(ctx, x, y, r); ctx.stroke(); }
-  }
-  ctx.globalAlpha = 1;
-
-  // frame
-  const m = 26;
-  ctx.strokeStyle = ink; ctx.lineWidth = 3;
-  ctx.strokeRect(m, m, W - m * 2, H - m * 2);
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(m + 9, m + 9, W - (m + 9) * 2, H - (m + 9) * 2);
-
-  ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-
-  // wordmark
-  ctx.font = '64px Yellowtail, cursive';
-  ctx.fillText('Melora', W / 2, 104);
-  ctx.font = '600 17px "Manrope Variable", sans-serif';
-  ctx.letterSpacing = '6px';
-  const compact = W < 640;
-  ctx.fillText(compact ? 'RAW HONEY' : 'RAW HONEY  ·  EST. 1987', W / 2, 150);
-  ctx.letterSpacing = '0px';
-
-  // accent rule with hex
-  ctx.fillStyle = p.accent; ctx.strokeStyle = p.accent; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(W * 0.22, 186); ctx.lineTo(W * 0.44, 186); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W * 0.56, 186); ctx.lineTo(W * 0.78, 186); ctx.stroke();
-  hexPath(ctx, W / 2, 186, 11); ctx.fill();
-
-  // product name
-  ctx.fillStyle = ink;
-  const name = p.name;
-  let fs = 84;
-  ctx.font = `italic 400 ${fs}px "Fraunces Variable", Georgia, serif`;
-  while (ctx.measureText(name).width > W * 0.78 && fs > 40) {
-    fs -= 4; ctx.font = `italic 400 ${fs}px "Fraunces Variable", Georgia, serif`;
-  }
-  ctx.fillText(name, W / 2, 262);
-
-  // origin
-  ctx.font = '500 22px "Manrope Variable", sans-serif';
-  ctx.globalAlpha = 0.75;
-  ctx.fillText(p.origin, W / 2, 322);
-  ctx.globalAlpha = 1;
-
-  // bee + weight
-  drawBeeGlyph(ctx, W / 2, 392, 1.5, ink);
-  ctx.font = '700 18px "Manrope Variable", sans-serif';
-  ctx.letterSpacing = '4px';
-  if (compact) {
-    ctx.fillText('NET ' + p.weight.toUpperCase(), W / 2, H - m - 36);
-  } else {
-    ctx.textAlign = 'left';  ctx.fillText('NET ' + p.weight.toUpperCase(), m + 34, H - m - 36);
-    ctx.textAlign = 'right'; ctx.fillText('UNHEATED', W - m - 34, H - m - 36);
-  }
-  ctx.letterSpacing = '0px';
-
-  return toTex(c);
-}
-
 /* ---- Oak shelf ------------------------------------------------------------ */
 export function woodTexture() {
   const W = 1024, H = 256;
@@ -153,17 +47,6 @@ export function woodTexture() {
     }
   }
   return toTex(c);
-}
-
-/* ---- Vertical ridges for screw lids (used as bump map) -------------------- */
-export function ridgeTexture() {
-  const [c, ctx] = mk(512, 8);
-  for (let x = 0; x < 512; x += 8) {
-    const g = ctx.createLinearGradient(x, 0, x + 8, 0);
-    g.addColorStop(0, '#000'); g.addColorStop(0.5, '#fff'); g.addColorStop(1, '#000');
-    ctx.fillStyle = g; ctx.fillRect(x, 0, 8, 8);
-  }
-  return toTex(c, { srgb: false });
 }
 
 /* ---- Bee abdomen stripes (v runs head → tail) ----------------------------- */

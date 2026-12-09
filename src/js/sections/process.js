@@ -1,7 +1,6 @@
 import { gsap, ScrollTrigger } from '../core/scroll.js';
 import { SplitText } from 'gsap/SplitText';
 import { createProcessStage } from '../three/processStage.js';
-import { products } from '../../data/products.js';
 
 gsap.registerPlugin(SplitText);
 
@@ -95,7 +94,7 @@ export function initProcess() {
   /* ---- 3D stage (async; the page works without it) ---- */
   let stage = null;
   const canvas = q('[data-process-canvas]');
-  createProcessStage(canvas, products[1])
+  createProcessStage(canvas)
     .then((s) => {
       stage = s;
       ScrollTrigger.create({

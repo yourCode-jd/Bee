@@ -8,8 +8,10 @@ Every asset must be free for commercial use. Add a row here before you add a fil
 | Yellowtail font | npm `@fontsource/yellowtail` | Google Fonts / Fontsource | SIL OFL 1.1 |
 | Fraunces Variable font | npm `@fontsource-variable/fraunces` | Undercase Type / Fontsource | SIL OFL 1.1 |
 | Manrope Variable font | npm `@fontsource-variable/manrope` | Mikhail Sharanda / Fontsource | SIL OFL 1.1 |
-| Honey jars, lids, labels, shelf, bee, pollen | `src/js/three/*` | Original, built procedurally in code | Project-owned |
-| Label art, oak grain, bee stripes | `src/js/three/textures.js` | Original, drawn on canvas | Project-owned |
+| Hero product photos: Acacia Clear, Orange Blossom, Wild Meadow, Whipped Raw (Melora-labelled jars) | `public/assets/images/products/*.{avif,webp}` (sources in `assets-src/products/*.png`) | Supplied by the client (Dec 2026). Background removed with rembg | Client-owned; confirm usage rights with the client |
+| Section 03 jar and lid photos: open Wild Meadow jar, black lid | `public/assets/images/process/jar-open*.{avif,webp}`, `lid.{avif,webp}` (sources in `assets-src/process-jar/`) | Supplied by the client (Dec 2026). Background removed with rembg; the `-empty` twin is derived by `scripts/empty-jar.py` | Client-owned; confirm usage rights with the client |
+| Hero bee, pollen; section 03 dipper, honey ribbon and drop | `src/js/three/*` | Original, built procedurally in code | Project-owned |
+| Oak grain, bee stripes, pollen sprite | `src/js/three/textures.js` | Original, drawn on canvas | Project-owned |
 | Favicon / loader jar | `public/favicon.svg`, `index.html` | Original SVG | Project-owned |
 | Beekeeper holding a new beehive frame (48414414222).jpg | `public/assets/images/hive/beekeeper-frame-*.{avif,webp}` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Beekeeper_holding_a_new_beehive_frame_(48414414222).jpg), Ivan Radic | CC BY 2.0 |
 | A row of beehives (48414296736).jpg | `public/assets/images/hive/hive-row-*.{avif,webp}` | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_row_of_beehives_(48414296736).jpg), Ivan Radic | CC BY 2.0 |
@@ -37,10 +39,12 @@ Every asset must be free for commercial use. Add a row here before you add a fil
 | Wildflower meadow, press wordmarks | `src/js/sections/bees.js` (reusing `botanicals.js`), `bees.css` | Original SVG/CSS; the publication names are fictional placeholders | Project-owned |
 | Footer wordmark honey fill, marquee | `index.html` (`.foot__mark`), `src/js/sections/join.js` | Original SVG; uses the Yellowtail font (OFL) | Project-owned |
 
+> The hero jars are the client's own Melora-labelled product images, so their lids, glass and labels match. To replace them, drop new photos into `assets-src/products/` (named by product id) and run `scripts/cutout-products.py` (see its header). The earlier Pexels stand-ins are no longer used.
+
 > Section 04's photos stand in for the brand's eight (fictional) origins. They were not taken at the places named on the page. For example, the "Provence" lavender is from Île d'Orléans in Québec, the "East Cape" bush is the Waitakere Ranges, and the "Valencia" grove is in Florida. The landscape photos use stronger compression (AVIF q40 / WebP q64) because they sit under a dark gradient.
 
 ## Planned sources for later sections
-- Photography: Wikimedia Commons, filtered to CC0, public domain or CC BY (share-alike excluded). Unsplash and Pexels block automated search from this environment
+- Photography: Wikimedia Commons, filtered to CC0, public domain or CC BY (share-alike excluded), or Pexels (Pexels licence). Pexels search pages block automated access, but direct `images.pexels.com` downloads work
 - CC BY photos need a visible credit. Section 02 shows its credit line under the section (`.hive__credits`)
 - Originals are kept in `assets-src/<section>/` with a `credits.json`. Run `python3 scripts/optimize-images.py assets-src/<section> public/assets/images/<section>` to produce AVIF and WebP at 800 and 1600 px
 - 3D extras (flowers, honeycomb): Poly Haven models (CC0), Poly Pizza (CC0 only; skip CC-BY items unless credited)

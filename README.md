@@ -37,11 +37,10 @@ src/
   js/
     core/scroll.js            Lenis ⇄ GSAP ticker ⇄ ScrollTrigger
     core/loader.js            honey-jar preloader
-    three/stage.js            renderer, camera framing, lights, shelf, headline, pollen
-    three/jar.js              procedural jar (glass, refractive honey, label, lid)
+    three/beeStage.js         hero: transparent WebGL layer for the bee + pollen, page px → world
     three/bee.js              procedural bee + spring flight controller
-    three/textures.js         canvas-drawn labels, wood, stripes
-    three/processStage.js     section 03 stage: dipper, pouring ribbon, metaball drip, filling jar
+    three/textures.js         canvas-drawn wood grain, bee stripes, pollen sprite
+    three/processStage.js     section 03 stage: 3D dipper, pouring ribbon, metaball drip over the photographed jar + lid
     sections/hero.js          section 01 interactions + timelines
     sections/hive.js          section 02 (SplitText, DrawSVG, MotionPath, pinned comb)
     sections/process.js       section 03 (pinned split, horizontal track, containerAnimation)
@@ -53,6 +52,8 @@ src/
     sections/join.js          section 07 (newsletter form, marquee, footer wordmark, smooth anchors)
 assets-src/                   original photos + credits.json (not shipped)
 scripts/optimize-images.py    AVIF/WebP responsive image pipeline
+scripts/cutout-products.py    product photo → transparent jar cut-out (rembg), AVIF/WebP
+scripts/empty-jar.py          "empty glass" twin of a jar cut-out, for the section 03 fill
 docs/
   DESIGN.md                   reference analysis, design system, page plan
   ASSETS.md                   asset register & licences
@@ -60,9 +61,12 @@ docs/
 ```
 
 ## Section 01 — interactions
-- **Desktop:** hover a jar to turn it. Click a jar, or "See availability", to open focus mode. In focus mode, drag the jar to turn it, use ←/→ to step through the range and Esc to close.
-- **Mobile:** swipe the shelf (it snaps to the nearest jar) and tap to open focus mode.
-- **Scroll:** the hero stays pinned while the camera rises, the jars spin in a wave and the bee flies down toward section 02.
+- **Layout:** the dark-ink headline sits at the top, and a clean oak shelf of the four Melora-labelled jar photos sits below it, with prices under the plank (the labels carry the names), with nothing overlapping. On phones the shelf becomes two planks of two jars.
+- **Intro:** the headline words rise out of masks, the plank grows from the centre, the jars drop onto it from the centre outwards, and the bee flies in.
+- **Desktop:** hover a jar to lift it off the plank. The others step back, and the 3D bee comes to hover over its lid. Click a jar, or press Enter on it, to open focus mode.
+- **Focus mode:** the jar flies up to full size beside its details. Use ‹ / › or ←/→ to step through the range, swipe on touch screens, and press Esc or Close to fly it back.
+- **Scroll:** the hero stays pinned for 80% of a screen. The headline lifts out of its masks, the jars float up one by one, and the bee drops ahead toward section 02.
+- **Replacing the jar photos:** put the source photos in `assets-src/products/` (named by product id) and run `scripts/cutout-products.py`. Its header explains how to install rembg.
 
 ## Section 02 — The Hive
 - A cream "honey drip" edge leads into the dark section. The statement lights up word by word as you scroll, while an illustrated bee flies a dotted path that draws itself.
@@ -73,6 +77,8 @@ docs/
 - **Pinned split screen:** a 3D stage on the left (stacked on top on mobile) and a horizontal track of steps on the right: intro, Forage, Comb, Cold extraction, Jar.
 - **3D stage:** a wooden dipper twirls as honey pours from it in a continuous ribbon. The ribbon is a tube rebuilt every frame, and the honey on the dipper is drawn as metaballs. Each pour ends as its step reaches the centre of the rail: the ribbon breaks and a new drop gathers. The jar fills from 12% to 100%, and the "Batch Nº 39" gauge shows the level.
 - Step photos are revealed through an arch-shaped mask and drift inside it as the track moves (`containerAnimation`). The final step uses an original batch label instead of a photo.
+- **The jar and lid are the client's product photos** (`assets-src/process-jar/`, cut out with `scripts/cutout-products.py`). To fill the jar, `scripts/empty-jar.py` makes an "empty glass" twin of the jar photo, with the honey turned to glass and the label untouched. A shader then reveals the real photo from the bottom up, with a soft, slightly curved and quivering surface line. While the honey is below the label, the stream disappears behind the label's top edge. The 3D dipper, drop and stream are tinted to the photo's Wild Meadow amber.
+- If the jar photo changes, rerun both scripts and update `JAR` in `processStage.js`. Its `honeyTop` and `honeyBottom` come from `empty-jar.py`'s output, and `labelTop` is where the label starts.
 
 ## Section 04 — Eight Landscapes
 - **Pinned full-bleed sequence:** the first landscape opens out of an arch window placed between the words "Eight" and "landscapes". Each later landscape rises over the previous one in a dome-shaped wipe, with slow zoom and parallax inside the frame.

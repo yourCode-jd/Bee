@@ -1,343 +1,262 @@
 import * as THREE from 'three';
+import { SplitText } from 'gsap/SplitText';
 import { gsap, ScrollTrigger } from '../core/scroll.js';
-import { createStage } from '../three/stage.js';
+import { createBeeStage } from '../three/beeStage.js';
+
+gsap.registerPlugin(SplitText);
 
 /**
  * 01 · HERO — "The Honey Shelf"
- * Reference mapping (garment rail → honey shelf):
- *   side-on garments on a rail   → jars standing label-sideways on an oak shelf
- *   hover: garment turns forward → jar turns its label to camera, neighbours make room
- *   click: focus + ghosted rail  → jar floats forward, others fade to glass ghosts,
- *                                  prev / next / close controls
- *   bottom marquee band          → brand ticker
- * Plus: a 3D bee that patrols the shelf, attends the hovered jar and leads the scroll.
+ *   A clean oak shelf of real product photos under a dark-ink headline.
+ *   hover  → the jar lifts off the plank, the others step back, the bee comes to look
+ *   click  → focus mode: the jar flies up to full size beside its details (prev / next / close)
+ *   scroll → pinned: the headline lifts away, the jars float up one by one, the bee leads on
+ *   bottom → brand ticker that speeds up with scroll velocity
  */
 export async function initHero({ products, lenis, onProgress, onScrollReady }) {
   const root = document.querySelector('[data-hero-pin]');
-  const canvas = root.querySelector('[data-hero-canvas]');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const stage = await createStage(canvas, products, { onProgress });
-  const { jars, hits, camRig, shelfRoot, flight, headline, view, camera } = stage;
-  const N = jars.length;
-
   const $ = (s) => root.querySelector(s);
+  const $$ = (s) => [...root.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---- jars: DOM + product data ---- */
+  const jars = $$('[data-jar]').map((el, index) => {
+    const product = products.find((p) => p.id === el.dataset.jar);
+    return {
+      el, index, product,
+      body: el.querySelector('[data-jar-body]'),     // intro + scroll move this
+      pic: el.querySelector('picture'),              // hover moves this
+      img: el.querySelector('.jar__img'),
+      shadow: el.querySelector('[data-jar-shadow]'),
+      name: el.querySelector('[data-jar-name]'),
+    };
+  });
+  const N = jars.length;
+  jars.forEach((j) => j.el.setAttribute('aria-label', `${j.product.name}, ${j.product.price} — view details`));
+
+  // the photos are the only thing worth waiting for
+  let loaded = 0;
+  await Promise.all(jars.map((j) => j.img.decode().catch(() => {}).then(() => onProgress?.(++loaded / N))));
+
+  const stage = createBeeStage($('[data-hero-canvas]'));
+  const { flight, toWorld } = stage;
+  await stage.compile();
+
   const ui = {
-    caption: $('[data-caption]'),
-    capName: $('[data-caption-name]'),
-    capNote: $('[data-caption-note]'),
-    capCta: $('[data-caption-cta]'),
+    head: $('.hero__head'),
+    shelf: $('[data-shelf]'),
+    intro: $$('[data-hero-intro]'),
+    title: $('[data-hero-title]'),
+    planks: $$('[data-plank]'),
     focus: $('[data-focus]'),
+    fGlow: $('[data-focus-glow]'),
+    fStage: $('[data-focus-stage]'),
+    fImg: $('[data-focus-img]'),
     fIndex: $('[data-focus-index]'),
-    fTotal: $('[data-focus-total]'),
     fName: $('[data-focus-name]'),
     fNote: $('[data-focus-note]'),
     fOrigin: $('[data-focus-origin]'),
     fWeight: $('[data-focus-weight]'),
     fPrice: $('[data-focus-price]'),
-    fades: root.querySelectorAll('[data-hero-fade]'),
+    fInfo: $$('.focus__index, .focus__note, .focus__meta, .focus__buy'),
+    fChrome: $$('.focus__controls, .focus__close'),
     ticker: $('[data-ticker]'),
     track: $('[data-ticker-track]'),
-    srList: $('[data-sr-list]'),
   };
-  ui.fTotal.textContent = String(N).padStart(2, '0');
+  $('[data-focus-total]').textContent = String(N).padStart(2, '0');
 
-  const state = { mode: 'intro', hover: -1, focus: -1, pan: 0, scroll: 0, dragging: false };
+  const split = new SplitText(ui.title, { type: 'words', mask: 'words', wordsClass: 'hw' });
+  const state = { mode: 'intro', hover: -1, focus: -1, scroll: 0 };
 
   /* ------------------------------------------------------------------ */
-  /* Layout                                                              */
+  /* Hover: lift one jar, let the others step back                       */
   /* ------------------------------------------------------------------ */
-  const T = { dur: reduce ? 0.01 : 0.95, ease: 'expo.out' };
-
-  function layoutShelf() {
-    const h = state.hover;
-    jars.forEach((j, i) => {
-      let x = j.slotX, z = 0, y = 0, s = 1, rot = j.restRot;
-      if (h >= 0) {
-        if (i === h) { rot = 0; z = 0.42; y = 0.03; s = 1.12; }
-        else {
-          const d = i - h;
-          x += Math.sign(d) * 0.3 / Math.sqrt(Math.abs(d));
-        }
-      }
-      gsap.to(j.group.position, { x, y, z, duration: T.dur, ease: T.ease, overwrite: 'auto' });
-      gsap.to(j.group.scale, { x: s, y: s, z: s, duration: T.dur, ease: T.ease, overwrite: 'auto' });
-      gsap.to(j.pivot.rotation, { y: rot, duration: T.dur * 1.2, ease: T.ease, overwrite: 'auto' });
-    });
-  }
-
+  const D = reduce ? 0.01 : 1;
   function setHover(i) {
     if (i === state.hover) return;
     state.hover = i;
-    layoutShelf();
-    const p = products[i];
-    swapCaption(p ? p.name : 'Eight honeys, one hive', p ? p.note : (view.portrait ? 'Swipe the shelf' : 'Hover a jar to turn it'));
+    jars.forEach((j, k) => {
+      const on = k === i, dim = i >= 0 && !on;
+      gsap.to(j.pic, {
+        y: on ? -18 : 0, rotation: on ? -2.5 : 0, scale: on ? 1.05 : 1, opacity: dim ? 0.55 : 1,
+        duration: 0.8 * D, ease: on ? 'back.out(2)' : 'expo.out', overwrite: 'auto',
+      });
+      gsap.to(j.shadow, { scaleX: on ? 0.72 : 1, opacity: on ? 0.45 : 1, duration: 0.8 * D, ease: 'expo.out', overwrite: 'auto' });
+      j.el.classList.toggle('is-hover', on);
+      j.el.classList.toggle('is-dim', dim);
+    });
   }
-
-  function swapCaption(name, note) {
-    const els = [ui.capName, ui.capNote];
-    gsap.timeline({ overwrite: true })
-      .to(els, { opacity: 0, y: -6, duration: 0.18, ease: 'power2.in' })
-      .add(() => { ui.capName.textContent = name; ui.capNote.textContent = note; })
-      .fromTo(els, { y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out', stagger: 0.05 });
-  }
-
-  function placeCaption() {
-    const p = stage.project(new THREE.Vector3(0, -0.15, 0.62));
-    const y = Math.min(p.y + 18, view.h - 190);
-    ui.caption.style.setProperty('--caption-y', `${y}px`);
-  }
+  const hoverable = () => canHover && state.mode === 'shelf' && state.scroll < 0.02;
+  jars.forEach((j) => {
+    j.el.addEventListener('pointerenter', () => { if (hoverable()) setHover(j.index); });
+    j.el.addEventListener('pointerleave', () => { if (state.hover === j.index) setHover(-1); });
+    j.el.addEventListener('focus', () => { if (state.mode === 'shelf' && j.el.matches(':focus-visible')) setHover(j.index); });
+    j.el.addEventListener('blur', () => { if (state.hover === j.index && state.mode === 'shelf') setHover(-1); });
+    j.el.addEventListener('click', () => openFocus(j.index));
+  });
 
   /* ------------------------------------------------------------------ */
   /* Focus mode                                                          */
   /* ------------------------------------------------------------------ */
   let sway;
-  // Fit the focused jar between the nav and the info block, whatever the viewport.
-  const focusPose = (j = jars[state.focus]) => {
-    const z = view.portrait ? 1.6 : 1.9;
-    const [top, bottom] = view.portrait ? [0.5, -0.12] : [0.6, -0.14];
-    const a = stage.unprojectToZ(0, top, z);
-    const b = stage.unprojectToZ(0, bottom, z);
-    const s = (a.y - b.y) / j.height;
-    return { x: -shelfRoot.position.x, y: b.y - shelfRoot.position.y, z, s };
+  // FLIP: where the focus image would sit if it were laid over `rect`
+  function flipFrom(rect) {
+    const to = ui.fImg.getBoundingClientRect();
+    const s = rect.height / to.height;
+    return {
+      x: rect.left + rect.width / 2 - (to.left + to.width / 2),
+      y: rect.top + rect.height / 2 - (to.top + to.height / 2),
+      scale: s,
+    };
+  }
+  const startSway = () => {
+    sway?.kill();
+    if (!reduce) sway = gsap.fromTo(ui.fImg, { rotation: -1.2 }, { rotation: 1.2, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  };
+  function fillInfo(p, i) {
+    ui.fIndex.textContent = String(i + 1).padStart(2, '0');
+    ui.fName.textContent = p.name;
+    ui.fNote.textContent = p.note;
+    ui.fOrigin.textContent = p.origin;
+    ui.fWeight.textContent = p.weight;
+    ui.fPrice.textContent = p.price;
+  }
+  const setImg = (j) => {
+    ui.fImg.width = j.img.naturalWidth || j.img.width;     // gives the image its aspect before it decodes
+    ui.fImg.height = j.img.naturalHeight || j.img.height;
+    ui.fImg.src = j.img.currentSrc || j.img.src;
+    ui.fImg.alt = j.img.alt;
   };
 
-  function fadeJar(j, f, dur = 0.8) {
-    gsap.to(j, { fade: f, duration: dur, ease: 'power2.out', overwrite: 'auto', onUpdate: () => j.setFade(j.fade) });
-  }
-
   function openFocus(i) {
-    if (state.mode === 'intro' || (state.mode === 'shelf' && state.scroll > 0.05)) return;
+    if (state.mode === 'intro' || state.scroll > 0.05) return;
     const first = state.mode !== 'focus';
     const prev = state.focus;
-    const dir = prev < 0 ? 1 : Math.sign(i - prev) || 1;
+    const dir = prev < 0 ? 1 : (i > prev ? 1 : -1);
+    const j = jars[i];
     state.mode = 'focus';
     state.focus = i;
-    state.hover = -1;
     lenis.stop();
 
-    // shelf + headline recede
     if (first) {
-      stage.shelfMat.transparent = true; stage.shelfMat.needsUpdate = true;
-      gsap.to([stage.shelfMat, stage.brass], { opacity: 0.18, duration: 0.8 });
-      gsap.to(headline.words, { reveal: 0, duration: 0.9, ease: 'expo.inOut', stagger: 0.06, onUpdate: headline.apply });
-      gsap.to(ui.caption, { autoAlpha: 0, y: 12, duration: 0.4 });
-      gsap.to(ui.fades, { autoAlpha: 0, duration: 0.4 });
-    }
-
-    jars.forEach((j, k) => {
-      if (k === i) return;
-      fadeJar(j, 0.1);
-      gsap.to(j.group.position, { x: j.slotX, y: 0, z: 0, duration: T.dur, ease: T.ease, overwrite: 'auto' });
-      gsap.to(j.group.scale, { x: 1, y: 1, z: 1, duration: T.dur, ease: T.ease, overwrite: 'auto' });
-      gsap.to(j.pivot.rotation, { y: j.restRot, duration: T.dur, ease: T.ease, overwrite: 'auto' });
-    });
-
-    const j = jars[i];
-    const p = focusPose();
-    fadeJar(j, 1, 0.5);
-    sway?.kill();
-    gsap.to(j.group.position, { x: p.x, y: p.y, z: p.z, duration: reduce ? 0.01 : 1.2, ease: 'expo.inOut', overwrite: 'auto' });
-    gsap.to(j.group.scale, { x: p.s, y: p.s, z: p.s, duration: reduce ? 0.01 : 1.2, ease: 'expo.inOut', overwrite: 'auto' });
-    gsap.fromTo(j.pivot.rotation, { y: j.pivot.rotation.y }, {
-      y: -dir * Math.PI * 2 * (first ? 0 : 1) + 0, duration: reduce ? 0.01 : 1.4, ease: 'expo.inOut', overwrite: 'auto',
-      onComplete: () => {
-        j.pivot.rotation.y = 0;
-        if (!reduce) sway = gsap.fromTo(j.pivot.rotation, { y: 0 }, { y: 0.32, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1, repeatDelay: 0.1 });
-      },
-    });
-
-    // UI
-    const pr = products[i];
-    ui.focus.classList.add('is-open');
-    ui.focus.setAttribute('aria-hidden', 'false');
-    const swap = () => {
-      ui.fIndex.textContent = String(i + 1).padStart(2, '0');
-      ui.fName.textContent = pr.name;
-      ui.fNote.textContent = pr.note;
-      ui.fOrigin.textContent = pr.origin;
-      ui.fWeight.textContent = pr.weight;
-      ui.fPrice.textContent = pr.price;
-    };
-    const info = ui.focus.querySelectorAll('.focus__index, .focus__note, .focus__meta, .focus__buy');
-    if (first) {
-      swap();
-      gsap.fromTo(ui.focus.querySelectorAll('.focus__close, .focus__nav, .focus__hint'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, delay: 0.5, stagger: 0.06 });
-      gsap.fromTo(ui.fName, { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', delay: 0.6 });
-      gsap.fromTo(info, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', delay: 0.7, stagger: 0.05 });
+      setHover(-1);
+      const from = j.img.getBoundingClientRect();
+      setImg(j);
+      fillInfo(j.product, i);
+      ui.focus.classList.add('is-open');
+      ui.focus.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('is-focus');
+      gsap.set(j.body, { autoAlpha: 0 });                // the photo "leaves" the shelf
+      gsap.timeline({ defaults: { ease: 'expo.inOut' } })
+        .fromTo(ui.focus, { '--focus-bg': 0 }, { '--focus-bg': 1, duration: 0.7 * D, ease: 'power2.out' }, 0)
+        .to([ui.head, ...jars.map((k) => k.el), ...ui.planks], { autoAlpha: 0, y: -10, duration: 0.5 * D, stagger: 0.02, ease: 'power2.in' }, 0)
+        .fromTo(ui.fGlow, { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.2 * D, ease: 'expo.out' }, 0.2 * D)
+        .fromTo(ui.fImg, { ...flipFrom(from), rotation: 0 }, { x: 0, y: 0, scale: 1, rotation: 0, duration: 1.15 * D, onComplete: startSway }, 0)
+        .fromTo(ui.fName, { yPercent: 110 }, { yPercent: 0, duration: 1 * D, ease: 'expo.out' }, 0.55 * D)
+        .fromTo(ui.fInfo, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.8 * D, ease: 'expo.out', stagger: 0.06 }, 0.65 * D)
+        .fromTo(ui.fChrome, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 * D, stagger: 0.08, ease: 'power2.out' }, 0.7 * D);
+      $('[data-focus-close]').focus({ preventScroll: true });
     } else {
-      gsap.timeline()
-        .to(ui.fName, { yPercent: -110 * dir, duration: 0.35, ease: 'power3.in' })
-        .to(info, { autoAlpha: 0, duration: 0.25 }, 0)
-        .add(swap)
-        .fromTo(ui.fName, { yPercent: 110 * dir }, { yPercent: 0, duration: 0.9, ease: 'expo.out' })
-        .to(info, { autoAlpha: 1, duration: 0.6, stagger: 0.04 }, '<0.1');
+      // prev / next: the jar slides out, the next one slides in from the other side
+      sway?.kill();
+      gsap.timeline({ defaults: { overwrite: 'auto' } })
+        .to(ui.fImg, { xPercent: -60 * dir, rotation: -8 * dir, autoAlpha: 0, duration: 0.4 * D, ease: 'power3.in' })
+        .to(ui.fName, { yPercent: -110 * dir, duration: 0.35 * D, ease: 'power3.in' }, 0)
+        .to(ui.fInfo, { autoAlpha: 0, duration: 0.25 * D }, 0)
+        .add(() => { setImg(j); fillInfo(j.product, i); })
+        .fromTo(ui.fImg, { xPercent: 60 * dir, rotation: 8 * dir, autoAlpha: 0 }, { xPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.9 * D, ease: 'expo.out', onComplete: startSway })
+        .fromTo(ui.fName, { yPercent: 110 * dir }, { yPercent: 0, duration: 0.9 * D, ease: 'expo.out' }, '<')
+        .to(ui.fInfo, { autoAlpha: 1, duration: 0.6 * D, stagger: 0.04 }, '<0.1');
+      jars.forEach((k) => gsap.set(k.body, { autoAlpha: k.index === i ? 0 : 1 }));
     }
   }
 
   function closeFocus() {
     if (state.mode !== 'focus') return;
+    const j = jars[state.focus];
     sway?.kill();
-    state.mode = 'shelf';
-    state.focus = -1;
-    jars.forEach((j) => fadeJar(j, 1));
-    gsap.to([stage.shelfMat, stage.brass], {
-      opacity: 1, duration: 0.8,
-      onComplete: () => { stage.shelfMat.transparent = false; stage.shelfMat.needsUpdate = true; },
-    });
-    gsap.to(headline.words, { reveal: 1, duration: 1.4, ease: 'expo.out', stagger: 0.1, delay: 0.3, onUpdate: headline.apply });
-    gsap.to(ui.focus.children, {
-      autoAlpha: 0, duration: 0.35,
+    state.mode = 'closing';
+    // jars must be laid out (but invisible) to measure where this one goes back to
+    gsap.set([ui.head, ...jars.map((k) => k.el), ...ui.planks], { y: 0 });
+    gsap.set(ui.fImg, { rotation: 0 });
+    const to = flipFrom(j.img.getBoundingClientRect());
+    gsap.timeline({
+      defaults: { ease: 'expo.inOut' },
       onComplete: () => {
+        gsap.set(j.body, { autoAlpha: 1 });
+        gsap.set(ui.fImg, { clearProps: 'all' });
         ui.focus.classList.remove('is-open');
         ui.focus.setAttribute('aria-hidden', 'true');
-        gsap.set(ui.focus.children, { clearProps: 'opacity,visibility' });
+        document.documentElement.classList.remove('is-focus');
+        state.mode = 'shelf';
+        state.focus = -1;
+        lenis.start();
+        j.el.focus({ preventScroll: true });
       },
-    });
-    gsap.to(ui.caption, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.4 });
-    gsap.to(ui.fades, { autoAlpha: 1, duration: 0.6, delay: 0.4 });
-    state.hover = -1;
-    if (view.portrait) snapPan(state.pan, true);
-    else { layoutShelf(); swapCaption('Eight honeys, one hive', 'Hover a jar to turn it'); }
-    lenis.start();
+    })
+      .to([...ui.fChrome, ...ui.fInfo], { autoAlpha: 0, duration: 0.3 * D, ease: 'power2.out' }, 0)
+      .to(ui.fName, { yPercent: 110, duration: 0.4 * D, ease: 'power3.in' }, 0)
+      .to(ui.fGlow, { scale: 0.4, autoAlpha: 0, duration: 0.8 * D }, 0)
+      .to(ui.fImg, { ...to, rotation: 0, duration: 1 * D }, 0.05)
+      .to(ui.focus, { '--focus-bg': 0, duration: 0.6 * D, ease: 'power2.in' }, 0.3 * D)
+      .to([ui.head, ...jars.map((k) => k.el), ...ui.planks], { autoAlpha: 1, duration: 0.6 * D, stagger: 0.02, ease: 'power2.out' }, 0.45 * D);
   }
 
   const step = (d) => openFocus((state.focus + d + N) % N);
   $('[data-focus-close]').addEventListener('click', closeFocus);
   $('[data-focus-prev]').addEventListener('click', () => step(-1));
   $('[data-focus-next]').addEventListener('click', () => step(1));
-  ui.capCta.addEventListener('click', () => openFocus(state.hover >= 0 ? state.hover : 0));
   window.addEventListener('keydown', (e) => {
     if (state.mode !== 'focus') return;
     if (e.key === 'Escape') closeFocus();
     if (e.key === 'ArrowRight') step(1);
     if (e.key === 'ArrowLeft') step(-1);
   });
-
-  // accessible list
-  products.forEach((p, i) => {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.textContent = `View ${p.name} — ${p.note}`;
-    b.addEventListener('click', () => openFocus(i));
-    li.append(b); ui.srList.append(li);
+  // swipe between jars on touch screens
+  let sx = null;
+  ui.focus.addEventListener('pointerdown', (e) => { sx = e.pointerType === 'mouse' ? null : e.clientX; });
+  ui.focus.addEventListener('pointerup', (e) => {
+    if (sx === null || state.mode !== 'focus') return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
   });
 
   /* ------------------------------------------------------------------ */
-  /* Pointer: hover / tap / swipe-pan / drag-rotate                      */
-  /* ------------------------------------------------------------------ */
-  const ray = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
-  let clearTimer;
-  const pick = (e) => {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(hits, false)[0];
-    return hit ? hit.object.userData.jar.userData.product : null;
-  };
-  const indexOf = (p) => (p ? products.indexOf(p) : -1);
-
-  function snapPan(target, setH = true) {
-    const nearest = jars.reduce((a, j) => (Math.abs(j.slotX - target) < Math.abs(a.slotX - target) ? j : a));
-    state.pan = THREE.MathUtils.clamp(nearest.slotX, -view.panMax, view.panMax);
-    gsap.to(shelfRoot.position, { x: -state.pan, duration: 0.9, ease: 'expo.out', overwrite: 'auto', onUpdate: placeCaption });
-    if (setH) setHover(nearest.index);
-  }
-
-  let down = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    down = { x: e.clientX, y: e.clientY, pan: state.pan, rot: 0, moved: false, type: e.pointerType };
-    if (state.mode === 'focus') {
-      const j = jars[state.focus];
-      sway?.kill();
-      gsap.killTweensOf(j.pivot.rotation);
-      down.rot = j.pivot.rotation.y;
-      canvas.classList.add('is-grabbing');
-      canvas.setPointerCapture(e.pointerId);
-    }
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (down) {
-      const dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (!down.moved && Math.hypot(dx, dy) > 8) down.moved = true;
-      if (state.mode === 'focus') {
-        jars[state.focus].pivot.rotation.y = down.rot + dx * 0.012;
-        return;
-      }
-      if (view.portrait && state.mode === 'shelf' && down.moved && Math.abs(dx) > Math.abs(dy)) {
-        const perPx = view.visibleW / view.w;
-        state.pan = THREE.MathUtils.clamp(down.pan - dx * perPx, -view.panMax - 0.3, view.panMax + 0.3);
-        shelfRoot.position.x = -state.pan;
-        placeCaption();
-      }
-      return;
-    }
-    if (e.pointerType !== 'mouse' || state.mode !== 'shelf' || state.scroll > 0.02) return;
-    const i = indexOf(pick(e));
-    canvas.classList.toggle('is-pointer', i >= 0);
-    clearTimeout(clearTimer);
-    if (i >= 0) setHover(i);
-    else clearTimer = setTimeout(() => setHover(-1), 220);
-  });
-  const end = (e) => {
-    if (!down) return;
-    const wasMoved = down.moved;
-    canvas.classList.remove('is-grabbing');
-    if (state.mode === 'focus') {
-      if (!wasMoved) {
-        const i = indexOf(pick(e));
-        if (i >= 0 && i !== state.focus) openFocus(i);
-      } else {
-        // settle back to a readable angle
-        const j = jars[state.focus];
-        const r = j.pivot.rotation.y, target = Math.round(r / (Math.PI * 2)) * Math.PI * 2;
-        gsap.to(j.pivot.rotation, { y: target, duration: 1.2, ease: 'expo.out' });
-      }
-    } else if (state.mode === 'shelf') {
-      if (view.portrait && wasMoved) snapPan(state.pan);
-      else if (!wasMoved) {
-        const i = indexOf(pick(e));
-        if (i >= 0) openFocus(i);
-      }
-    }
-    down = null;
-  };
-  canvas.addEventListener('pointerup', end);
-  canvas.addEventListener('pointercancel', () => { down = null; canvas.classList.remove('is-grabbing'); });
-  canvas.addEventListener('pointerleave', () => { if (!down) canvas.classList.remove('is-pointer'); });
-
-  /* ------------------------------------------------------------------ */
-  /* Bee behaviour                                                       */
+  /* Bee behaviour (screen-space targets → world)                         */
   /* ------------------------------------------------------------------ */
   const tmp = new THREE.Vector3();
-  const exitPoint = new THREE.Vector3(1.5, -2.6, 4);
+  const camPos = stage.camera.position;
+  const rel = (r) => { const c = root.getBoundingClientRect(); return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height }; };
+  // the bee hovers over a jar's lid, just off to one side
+  const aboveLid = (el, side = 1, t = 0) => {
+    const r = rel(el.getBoundingClientRect());
+    return toWorld(r.x + r.w * (0.5 + 0.42 * side) + Math.sin(t * 0.9) * 10, r.y - 26 + Math.sin(t * 1.4) * 6, 0.8, tmp);
+  };
+
   stage.onTick((dt, t) => {
     const tgt = flight.target;
     flight.facing = null;
     if (state.mode === 'intro') return;           // intro tweens drive the target
-    if (state.mode === 'focus' && state.focus >= 0) {
-      const j = jars[state.focus];
-      j.group.getWorldPosition(tmp);
-      const s = j.group.scale.x;
-      const a = t * 0.7;
-      tgt.set(tmp.x + Math.cos(a) * 0.75 * s, tmp.y + j.height * s + 0.15 + Math.sin(t * 1.3) * 0.08, tmp.z + Math.sin(a) * 0.5 + 0.3);
-      flight.facing = camera.position;
+    if (state.mode === 'focus' || state.mode === 'closing') {
+      const r = rel(ui.fImg.getBoundingClientRect());
+      const a = t * 0.8;
+      toWorld(r.x + r.w * (0.5 + Math.cos(a) * 0.62), r.y + r.h * 0.12 + Math.sin(t * 1.3) * 12, 0.8 + Math.sin(a) * 0.6, tgt);
+      flight.facing = camPos;
     } else if (state.hover >= 0) {
-      const j = jars[state.hover];
-      j.group.getWorldPosition(tmp);
-      tgt.set(tmp.x + 0.42 + Math.sin(t * 0.9) * 0.12, tmp.y + j.height * 1.12 + 0.28, tmp.z + 0.55);
-      flight.facing = camera.position;
+      tgt.copy(aboveLid(jars[state.hover].body, 1, t));
+      flight.facing = camPos;
     } else {
-      const spanX = Math.min(view.visibleW * 0.36, 4.2);
-      tgt.set(
-        Math.sin(t * 0.23) * spanX + Math.sin(t * 0.61) * 0.4,
-        1.85 + Math.sin(t * 0.47) * 0.35,
-        0.8 + Math.sin(t * 0.31) * 0.6,
-      );
+      // idle: a lazy figure-of-eight over the shelf, below the headline
+      const s = rel(ui.shelf.getBoundingClientRect());
+      const cx = s.x + s.w / 2, cy = s.y + s.h * 0.2;
+      toWorld(cx + Math.sin(t * 0.23) * s.w * 0.42 + Math.sin(t * 0.61) * 30, cy + Math.sin(t * 0.47) * 28, 0.8 + Math.sin(t * 0.31) * 0.5, tgt);
     }
-    // scroll: bee leads the way down to the next section
-    if (state.scroll > 0) tgt.lerp(exitPoint, THREE.MathUtils.smoothstep(state.scroll, 0.25, 0.95));
+    // scroll: the bee drops down ahead of the page, toward the hive
+    if (state.scroll > 0) {
+      const exit = toWorld(stage.view.w * 0.62, stage.view.h * 1.25, 1.5);
+      tgt.lerp(exit, THREE.MathUtils.smoothstep(state.scroll, 0.2, 0.9));
+    }
   });
 
   /* ------------------------------------------------------------------ */
@@ -351,21 +270,10 @@ export async function initHero({ products, lenis, onProgress, onScrollReady }) {
   });
 
   /* ------------------------------------------------------------------ */
-  /* Resize                                                              */
+  /* Resize + render                                                     */
   /* ------------------------------------------------------------------ */
-  function onResize() {
-    stage.resize();
-    if (!view.portrait) { state.pan = 0; shelfRoot.position.x = 0; }
-    if (state.mode === 'focus') {
-      const p = focusPose(), j = jars[state.focus];
-      j.group.position.set(p.x, p.y, p.z); j.group.scale.setScalar(p.s);
-    }
-    placeCaption();
-  }
-  onResize();
   let rz;
-  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { onResize(); ScrollTrigger.refresh(); }, 120); });
-
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { stage.resize(); ScrollTrigger.refresh(); }, 120); });
   gsap.ticker.add(stage.render);
 
   /* ------------------------------------------------------------------ */
@@ -378,68 +286,80 @@ export async function initHero({ products, lenis, onProgress, onScrollReady }) {
         state.mode = 'shelf';
         document.documentElement.classList.add('is-ready');
         lenis.start();
-        if (view.portrait) snapPan(0);
         setupScroll();
       },
     });
-    const d = reduce ? 0.01 : 1;
 
     // initial states
-    stage.shelf.scale.x = 0.001;
-    jars.forEach((j) => {
-      j.group.position.y = 2.4;
-      j.pivot.rotation.y = j.restRot + Math.PI * 1.5;
-      j.setFade(0);
-    });
-    headline.words.forEach((w) => { w.reveal = 0; }); headline.apply();
     gsap.set('[data-nav] > *', { autoAlpha: 0, y: -16 });
-    gsap.set([ui.caption, ...ui.fades], { autoAlpha: 0, y: 16 });
+    gsap.set(split.words, { yPercent: 110 });
+    gsap.set(ui.intro, { autoAlpha: 0, y: 14 });
+    gsap.set(ui.planks, { scaleX: 0 });
+    jars.forEach((j, k) => {
+      gsap.set(j.body, { y: -90, rotation: (k % 2 ? 1 : -1) * 7, autoAlpha: 0 });
+      gsap.set(j.shadow, { scaleX: 0.2, opacity: 0 });
+      gsap.set(j.name, { autoAlpha: 0, y: 8 });
+    });
     gsap.set(ui.ticker, { yPercent: 100 });
-    flight.pos.set(-view.visibleW * 0.8, 3.2, 2.5);
+    flight.pos.copy(toWorld(-80, stage.view.h * 0.2, 1.5));
     flight.target.copy(flight.pos);
 
-    tl.to(stage.shelf.scale, { x: 1, duration: 1.6 * d, ease: 'expo.inOut' }, 0)
-      .to(headline.words, { reveal: 1, duration: 1.8 * d, stagger: 0.14, onUpdate: headline.apply }, 0.35 * d)
-      .add('jars', 0.7 * d);
-    const order = [...jars].sort((a, b) => Math.abs(a.slotX) - Math.abs(b.slotX));
+    tl.to(ui.intro[0], { autoAlpha: 1, y: 0, duration: 1 * D }, 0.1 * D)
+      .to(split.words, { yPercent: 0, duration: 1.4 * D, stagger: 0.12 }, 0.2 * D)
+      .to(ui.intro[1], { autoAlpha: 1, y: 0, duration: 1 * D }, 0.6 * D)
+      .to(ui.planks, { scaleX: 1, duration: 1.3 * D, ease: 'expo.inOut' }, 0.3 * D)
+      .add('jars', 0.85 * D);
+    // jars settle onto the plank from the centre outwards
+    const order = [...jars].sort((a, b) => Math.abs(a.index - (N - 1) / 2) - Math.abs(b.index - (N - 1) / 2) || a.index - b.index);
     order.forEach((j, k) => {
-      const at = `jars+=${k * 0.07 * d}`;
-      tl.to(j.group.position, { y: 0, duration: 1.3 * d, ease: 'expo.out' }, at)
-        .to(j.pivot.rotation, { y: j.restRot, duration: 1.8 * d, ease: 'expo.out' }, at)
-        .to(j, { fade: 1, duration: 0.6 * d, ease: 'power1.out', onUpdate: () => j.setFade(j.fade) }, at);
+      const at = `jars+=${k * 0.09 * D}`;
+      tl.to(j.body, { y: 0, rotation: 0, autoAlpha: 1, duration: 1.1 * D, ease: 'back.out(1.4)' }, at)
+        .to(j.shadow, { scaleX: 1, opacity: 1, duration: 0.9 * D, ease: 'power2.out' }, `${at}+=0.25`)
+        .to(j.name, { autoAlpha: 1, y: 0, duration: 0.8 * D }, `${at}+=0.4`);
     });
-    tl.to(flight.target, { x: 0.6, y: 1.9, z: 1.2, duration: 1.6 * d, ease: 'power2.inOut' }, 1.0 * d)
-      .to('[data-nav] > *', { autoAlpha: 1, y: 0, duration: 1 * d, stagger: 0.08 }, 1.1 * d)
-      .to([ui.caption, ...ui.fades], { autoAlpha: 1, y: 0, duration: 1 * d, stagger: 0.06 }, 1.3 * d)
-      .to(ui.ticker, { yPercent: 0, duration: 1 * d }, 1.4 * d);
+    const perch = rel(split.words[split.words.length - 1].parentElement.getBoundingClientRect());   // the word's mask
+    tl.to(flight.target, { ...pick(toWorld(perch.x + perch.w + 60, perch.y + perch.h * 0.1, 0.8)), duration: 1.8 * D, ease: 'power2.inOut' }, 0.6 * D)
+      .to('[data-nav] > *', { autoAlpha: 1, y: 0, duration: 1 * D, stagger: 0.08 }, 1.0 * D)
+      .to(ui.ticker, { yPercent: 0, duration: 1 * D }, 1.3 * D);
     return tl;
   }
+  const pick = (v) => ({ x: v.x, y: v.y, z: v.z });
 
   /* ------------------------------------------------------------------ */
   /* Scroll-out (pinned, scrubbed)                                       */
   /* ------------------------------------------------------------------ */
   function setupScroll() {
-    const spinTargets = jars.map((j) => j.group.rotation);
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: root,
         start: 'top top',
-        end: '+=110%',
+        end: '+=80%',
         pin: true,
         scrub: reduce ? true : 1,
+        invalidateOnRefresh: true,
         onUpdate: (self) => {
           state.scroll = self.progress;
-          if (self.progress > 0.02 && state.hover >= 0 && !view.portrait) setHover(-1);
+          if (self.progress > 0.02 && state.hover >= 0) setHover(-1);
         },
       },
     });
-    tl.to(camRig, { y: 2.1, lookY: 1.4, zoom: 0.12, ease: 'power1.inOut', duration: 1 }, 0)
-      .to(shelfRoot.position, { y: 0.5, ease: 'power1.in', duration: 1 }, 0)
-      .to(headline.words, { lift: 0.85, stagger: 0.1, duration: 0.85, ease: 'power2.inOut', onUpdate: headline.apply }, 0);
-    if (!reduce) tl.to(spinTargets, { y: Math.PI * 2, stagger: 0.04, duration: 0.7, ease: 'power2.inOut' }, 0.05);
-    tl.to([ui.caption, ...ui.fades], { autoAlpha: 0, y: -24, stagger: 0.03, duration: 0.25 }, 0)
+    tl.to(split.words, { yPercent: -135, stagger: 0.08, duration: 0.45, ease: 'power2.in' }, 0)
+      .to(ui.intro, { autoAlpha: 0, y: -20, stagger: 0.05, duration: 0.3 }, 0)
       .to('.nav__sub', { autoAlpha: 0, duration: 0.2 }, 0);
+    if (!reduce) {
+      // the jars float up off the plank one after another
+      jars.forEach((j, k) => {
+        const at = 0.15 + k * 0.05;
+        tl.to(j.body, { y: () => -window.innerHeight * 0.5, rotation: (k % 2 ? 1 : -1) * 9, duration: 0.7, ease: 'power2.in' }, at)
+          .to(j.shadow, { scaleX: 0.3, opacity: 0, duration: 0.35 }, at)
+          .to(j.name, { autoAlpha: 0, duration: 0.2 }, at - 0.05)
+          .to(j.body, { autoAlpha: 0, duration: 0.2 }, at + 0.5);
+      });
+      tl.to(ui.planks, { scaleX: 0, duration: 0.35, ease: 'power2.inOut' }, 0.7);
+    } else {
+      tl.to(ui.shelf, { autoAlpha: 0, duration: 0.6 }, 0.2);
+    }
 
     // only render while the hero is on screen
     ScrollTrigger.create({

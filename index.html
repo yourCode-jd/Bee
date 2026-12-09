@@ -42,38 +42,81 @@
 
   <main>
     <!-- ============ 01 · HERO — "The Honey Shelf" ============ -->
-    <section class="hero" id="hero" aria-label="Our honey range">
+    <section class="hero" id="hero" aria-labelledby="hero-title">
       <div class="hero__pin" data-hero-pin>
-        <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
-
-        <div class="hero__meta hero__meta--left" data-hero-fade>
-          <p class="t-caps">Harvest Nº 39</p>
-          <p class="hero__meta-sub">Spring&nbsp;’26 · 8 landscapes</p>
-        </div>
-        <div class="hero__meta hero__meta--right" data-hero-fade>
-          <p class="t-caps">Unheated · Unblended</p>
-          <p class="hero__meta-sub">Cold-extracted, never filtered</p>
+        <div class="hero__head">
+          <p class="hero__eyebrow t-caps" data-hero-intro>Raw honey · Harvest Nº&nbsp;39</p>
+          <h1 class="hero__title t-display" id="hero-title" data-hero-title>Liquid <em>sunlight</em></h1>
+          <p class="hero__lede" data-hero-intro>Four raw honeys, cold-extracted and never heated.</p>
         </div>
 
-        <!-- Hover / centred caption (reference: product name + "See availability") -->
-        <div class="caption" data-caption>
-          <p class="caption__name" data-caption-name>Eight honeys, one hive</p>
-          <p class="caption__note t-caps" data-caption-note>Hover a jar to turn it</p>
-          <button class="pill t-caps" data-caption-cta>See availability</button>
+        <!-- The shelf: two planks that join into one on wide screens -->
+        <div class="shelf" data-shelf>
+          <ul class="shelf__row" role="list">
+            <li class="shelf__item">
+              <button class="jar" data-jar="acacia">
+                <span class="jar__body" data-jar-body>
+                  <picture>
+                    <source type="image/avif" srcset="/assets/images/products/acacia.avif" />
+                    <img class="jar__img" src="/assets/images/products/acacia.webp" width="442" height="621" alt="Jar of Acacia Clear honey" fetchpriority="high" />
+                  </picture>
+                </span>
+                <span class="jar__shadow" data-jar-shadow aria-hidden="true"></span>
+                <span class="jar__name" data-jar-name>€14</span>
+              </button>
+            </li>
+            <li class="shelf__item">
+              <button class="jar" data-jar="orange">
+                <span class="jar__body" data-jar-body>
+                  <picture>
+                    <source type="image/avif" srcset="/assets/images/products/orange.avif" />
+                    <img class="jar__img" src="/assets/images/products/orange.webp" width="442" height="621" alt="Jar of Orange Blossom honey" fetchpriority="high" />
+                  </picture>
+                </span>
+                <span class="jar__shadow" data-jar-shadow aria-hidden="true"></span>
+                <span class="jar__name" data-jar-name>€15</span>
+              </button>
+            </li>
+            <li class="shelf__plank" data-plank aria-hidden="true"></li>
+          </ul>
+          <ul class="shelf__row" role="list">
+            <li class="shelf__item">
+              <button class="jar" data-jar="wildflower">
+                <span class="jar__body" data-jar-body>
+                  <picture>
+                    <source type="image/avif" srcset="/assets/images/products/wildflower.avif" />
+                    <img class="jar__img" src="/assets/images/products/wildflower.webp" width="442" height="621" alt="Jar of Wild Meadow honey" fetchpriority="high" />
+                  </picture>
+                </span>
+                <span class="jar__shadow" data-jar-shadow aria-hidden="true"></span>
+                <span class="jar__name" data-jar-name>€16</span>
+              </button>
+            </li>
+            <li class="shelf__item">
+              <button class="jar" data-jar="creamed">
+                <span class="jar__body" data-jar-body>
+                  <picture>
+                    <source type="image/avif" srcset="/assets/images/products/creamed.avif" />
+                    <img class="jar__img" src="/assets/images/products/creamed.webp" width="442" height="617" alt="Jar of Whipped Raw creamed honey" fetchpriority="high" />
+                  </picture>
+                </span>
+                <span class="jar__shadow" data-jar-shadow aria-hidden="true"></span>
+                <span class="jar__name" data-jar-name>€16</span>
+              </button>
+            </li>
+            <li class="shelf__plank" data-plank aria-hidden="true"></li>
+          </ul>
         </div>
 
-        <!-- Focus mode -->
-        <div class="focus" data-focus aria-hidden="true">
-          <button class="focus__close t-caps" data-focus-close>Close <span aria-hidden="true">✕</span></button>
-          <button class="round-btn focus__nav focus__nav--prev" data-focus-prev aria-label="Previous honey">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3 5 8l5 5"/></svg>
-          </button>
-          <button class="round-btn focus__nav focus__nav--next" data-focus-next aria-label="Next honey">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>
-          </button>
+        <!-- Focus mode: the chosen jar, large, with its details -->
+        <div class="focus" data-focus role="dialog" aria-modal="false" aria-labelledby="focus-name" aria-hidden="true">
+          <div class="focus__glow" data-focus-glow aria-hidden="true"></div>
+          <div class="focus__stage" data-focus-stage>
+            <img class="focus__img" data-focus-img src="" alt="" />
+          </div>
           <div class="focus__info" aria-live="polite">
-            <p class="focus__index t-caps"><span data-focus-index>01</span> / <span data-focus-total>08</span></p>
-            <h2 class="focus__name t-display"><span class="line-mask"><span data-focus-name>Acacia Clear</span></span></h2>
+            <p class="focus__index t-caps"><span data-focus-index>01</span> / <span data-focus-total>04</span></p>
+            <h2 class="focus__name t-display" id="focus-name"><span class="line-mask"><span data-focus-name>Acacia Clear</span></span></h2>
             <p class="focus__note" data-focus-note></p>
             <p class="focus__meta t-caps"><span data-focus-origin></span> · <span data-focus-weight></span></p>
             <div class="focus__buy">
@@ -81,15 +124,21 @@
               <button class="pill pill--solid t-caps">Add to basket</button>
             </div>
           </div>
-          <p class="focus__hint t-caps">Drag to turn the jar</p>
+          <div class="focus__controls">
+            <button class="round-btn" data-focus-prev aria-label="Previous honey">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3 5 8l5 5"/></svg>
+            </button>
+            <button class="round-btn" data-focus-next aria-label="Next honey">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 3 5 5-5 5"/></svg>
+            </button>
+          </div>
+          <button class="focus__close t-caps" data-focus-close>Close <span aria-hidden="true">✕</span></button>
         </div>
 
-        <!-- Keyboard / screen-reader access to the 3D shelf -->
-        <ul class="sr-only" data-sr-list></ul>
+        <!-- the bee (and a little pollen) fly on a transparent WebGL layer above everything -->
+        <canvas class="hero__bee" data-hero-canvas aria-hidden="true"></canvas>
 
-        <p class="hero__scroll t-caps" data-hero-fade><span class="hero__scroll-line"></span>Scroll to the hive</p>
-
-        <!-- Ticker (reference: bottom marquee band) -->
+        <!-- Ticker (bottom marquee band) -->
         <div class="ticker" data-ticker aria-hidden="true">
           <div class="ticker__track" data-ticker-track>
             <span>Raw &amp; unheated</span><i>✦</i><span>New harvest — spring 2026</span><i>✦</i>
@@ -98,8 +147,6 @@
           </div>
         </div>
       </div>
-
-      <noscript><p class="hero__fallback">Melora — raw honey. Please enable JavaScript to explore the shelf.</p></noscript>
     </section>
 
     <!-- ============ 02 · THE HIVE — origin story ============ -->
